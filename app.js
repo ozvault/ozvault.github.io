@@ -455,7 +455,6 @@ function fillProf(){
   switchButton.setAttribute("aria-label",switchButton.title);
   switchButton.setAttribute("aria-expanded","false");
   $("bell").classList.toggle("on",!!ROOT.notif);
-  $("charAdd").hidden=many||!unnamed;
   m.innerHTML='<div class="mh">Character settings</div>';
   ids.forEach(id=>{const p=ROOT.profiles[id],cur=id===ROOT.current,r=document.createElement("div");r.className="mi"+(cur?" cur":"");
     r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
@@ -468,7 +467,6 @@ function fillProf(){
   ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)});
 }
 $("charName").onclick=()=>openProf("ren",ROOT.current);
-$("charAdd").onclick=()=>openProf("new");
 const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"],["switchMenu","charSwitch"],["cloudMenu","cloudMenuBtn"]];
 function closeMenu(){MENUS.forEach(([m,b])=>{$(m).hidden=true;$(b).setAttribute("aria-expanded","false")})}
 MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMenu();if(!open||(bi==="charSwitch"&&$(bi).hidden))return;

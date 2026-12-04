@@ -333,8 +333,6 @@ body:not(.nav-expanded) #tb.sidebar .side-link{justify-content:center;padding:7p
 #pname{max-width:100%;display:block;font-size:13px}
 #tb.sidebar .character-row button{width:32px;flex:0 0 32px;padding:4px;justify-content:center}
 
-#tb.sidebar #charAdd{border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent);font-size:12px;gap:5px}
-#charAdd .sideicon{color:var(--accent)}
 
 body:not(.nav-expanded) .character-row{flex-direction:column;width:100%}
 
@@ -360,7 +358,6 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 
 
 
-#tb.sidebar #charAdd{border:0;color:var(--muted);font-size:12px;justify-content:center}
 #tb.sidebar #charName{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));justify-content:center;font-size:12px;gap:5px}
 #charName .sideicon{color:var(--accent)}
 
@@ -392,11 +389,10 @@ body:not(.nav-expanded) .sidebar-credit{display:none}
 #tb.sidebar .character-row #charSwitch{display:flex;flex:1;width:auto;min-width:0;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
 #charSwitch #pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tb.sidebar .character-row #pbtn{flex:0 0 34px;width:34px;justify-content:center;border:1px solid var(--line);border-radius:8px}
-#tb.sidebar #charName,#tb.sidebar #charAdd{min-height:30px!important;padding:4px 8px;border:0;background:transparent;justify-content:flex-start;font-size:12px;color:var(--accent)}
+#tb.sidebar #charName{min-height:30px!important;padding:4px 8px;border:0;background:transparent;justify-content:flex-start;font-size:12px;color:var(--accent)}
 body:not(.nav-expanded) #tb.sidebar .character-group .character-row{flex-direction:column}
 body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch,body:not(.nav-expanded) #tb.sidebar .character-row #pbtn{width:100%;flex:auto;justify-content:center;padding:6px}
 body:not(.nav-expanded) #tb.sidebar #charName{display:none!important}
-body:not(.nav-expanded) #tb.sidebar #charAdd{justify-content:center}
 
 /* Active character selector */
 body.nav-expanded #tb.sidebar .character-row #charSwitch{display:flex;flex:1 1 0;min-width:0;gap:4px;color:var(--text)}
