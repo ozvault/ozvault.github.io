@@ -117,7 +117,7 @@ function bindSwipe(li,onRight,onLeft){
 const UI_ICONS={daily:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',weekly:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/>',monthly:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 function render(){
   document.body.classList.add("compact");
-  syncView();syncSidebar();$("clearSearch").hidden=!$("q").value;REM=0;
+  syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;REM=0;
   document.body.classList.toggle("searching",!!Q);
   const editMode=document.body.classList.contains("edit");
   $("manageStatus").hidden=!editMode;
@@ -288,7 +288,7 @@ MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMen
 document.addEventListener("pointerdown",e=>{if(MENUS.some(([m,b])=>$(m).contains(e.target)||$(b).contains(e.target)))return;closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 const mobileNav=matchMedia("(max-width: 700px)"), tabletNav=matchMedia("(max-width: 1100px)");
-let navPref=null, drawerOpen=false, sectionView="all";
+let navPref=null, drawerOpen=false, sectionView="all", quickOpen=false;
 try{navPref=localStorage.getItem("rschecklist-sidebar");sectionView=localStorage.getItem("rschecklist-section-view")||"all"}catch(e){}
 if(!["all","daily","weekly","monthly"].includes(sectionView))sectionView="all";
 function navExpanded(){return mobileNav.matches?drawerOpen:navPref===null?!tabletNav.matches:navPref==="open"}
@@ -300,11 +300,19 @@ mobileNav.addEventListener("change",()=>{drawerOpen=false;closeMenu();syncNav()}
 addEventListener("resize",closeMenu);
 $("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","vbtn","sideHidden","sideDone","charSwitch"].includes(b.id))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!document.querySelector("dialog[open]")){closeDrawer();$("mnu").focus()}});
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{sectionView=b.dataset.view;try{localStorage.setItem("rschecklist-section-view",sectionView)}catch(e){}render()});
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{quickOpen=false;sectionView=b.dataset.view;try{localStorage.setItem("rschecklist-section-view",sectionView)}catch(e){}render()});
+function syncQuick(){
+  $("quickLinks").hidden=!quickOpen;$("app").hidden=quickOpen;
+  $("quickNav").classList.toggle("on",quickOpen);$("quickNav").setAttribute("aria-pressed",String(quickOpen));
+  document.querySelector(".searchwrap").hidden=quickOpen;$("edit").hidden=quickOpen;
+  for(const id of ["sideHidden","sideDone","vbtn"])$(id).disabled=quickOpen||((id==="sideHidden"||id==="sideDone")&&!!Q);
+}
+$("quickNav").onclick=()=>{if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";quickOpen=true;render()};
+for(const img of $("quickLinks").querySelectorAll("img")){const hide=()=>img.hidden=true;img.addEventListener("error",hide);if(img.complete&&!img.naturalWidth)hide()}
 function viewKeys(){return sectionView==="all"?Object.keys(CYCLES):[sectionView]}
 $("sideHidden").onclick=()=>{const keys=viewKeys(),on=!keys.every(k=>S.showHidden[k]);keys.forEach(k=>S.showHidden[k]=on);save();render()};
 $("sideDone").onclick=()=>{ROOT.hideDone=!ROOT.hideDone;save();render()};
-function syncSidebar(){const keys=viewKeys(),hidden=keys.every(k=>S.showHidden[k]);$("sideHidden").classList.toggle("on",hidden);$("sideHidden").setAttribute("aria-pressed",String(hidden));$("sideDone").classList.toggle("on",!!ROOT.hideDone);$("sideDone").setAttribute("aria-pressed",String(!!ROOT.hideDone));$("sideHidden").disabled=!!Q;$("sideDone").disabled=!!Q;document.querySelectorAll("[data-view]").forEach(b=>{const on=b.dataset.view===(Q||document.body.classList.contains("edit")?"all":sectionView);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
+function syncSidebar(){const keys=viewKeys(),hidden=keys.every(k=>S.showHidden[k]);$("sideHidden").classList.toggle("on",hidden);$("sideHidden").setAttribute("aria-pressed",String(hidden));$("sideDone").classList.toggle("on",!!ROOT.hideDone);$("sideDone").setAttribute("aria-pressed",String(!!ROOT.hideDone));$("sideHidden").disabled=!!Q;$("sideDone").disabled=!!Q;document.querySelectorAll("[data-view]").forEach(b=>{const on=!quickOpen&&b.dataset.view===(Q||document.body.classList.contains("edit")?"all":sectionView);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
 syncNav();
 function switchProf(id){closeMenu();if(id===ROOT.current)return;$("toast").classList.remove("show");UNDO=null;SEL.clear();ROOT.current=id;pick();checkResets();RS=[];save();fillProf();render()}
 function openProf(mode,id){PM={mode,id};closeMenu();$("pTitle").textContent=mode==="ren"?"Rename character":"New character";$("pStart").hidden=mode==="ren";$("pHint").textContent=mode==="ren"?"Update the name of this character.":"Create a separate checklist for another RuneScape character.";$("pSave").textContent=mode==="ren"?"Save name":"Add character";$("fP").querySelector("[value=default]").checked=true;$("pN").value=mode==="ren"?ROOT.profiles[id].name:"";$("dlgP").showModal();$("pN").select()}
@@ -367,7 +375,7 @@ window.RSChecklist={
 function askConfirm(message){const d=$("dlgConfirm");$("confirmText").textContent=message;d.returnValue="cancel";return new Promise(resolve=>{d.addEventListener("close",()=>resolve(d.returnValue==="yes"),{once:true});d.showModal()})}
 let noticeTimer;function showNotice(message){const el=$("notice");el.textContent=message;el.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,6500)}window.rsNotice=showNotice;
 $("clearSearch").onclick=()=>{$("q").value="";Q="";render();$("q").focus()};
-document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open]"))return;if(e.key==="/"){e.preventDefault();$("q").focus()}if(e.key.toLowerCase()==="e"&&!e.repeat){e.preventDefault();$("edit").click()}});
+document.addEventListener("keydown",e=>{if(quickOpen||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open]"))return;if(e.key==="/"){e.preventDefault();$("q").focus()}if(e.key.toLowerCase()==="e"&&!e.repeat){e.preventDefault();$("edit").click()}});
 for(const b of document.querySelectorAll("[data-view]"))b.querySelector(".sideicon").innerHTML=ICO(UI_ICONS[b.dataset.view]);
 const sidePaths={bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',io:'<path d="M4 12v8h16v-8M12 3v12m-4-4 4 4 4-4"/>',cloudAuthBtn:'<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-2 5 5 0 0 0 0 10z"/>',runePixels:'<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>',sideHidden:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',sideDone:'<path d="m5 12 4 4L19 6"/>'};for(const [id,path] of Object.entries(sidePaths))$(id).querySelector(".sideicon").innerHTML=ICO(path);
 load();buildSwatches();buildBtnOpts();applyTheme();checkResets();RS=[];fillProf();render();setInterval(tick,1000);
