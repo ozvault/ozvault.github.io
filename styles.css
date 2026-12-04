@@ -549,3 +549,21 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 #quickActions #actionToggle{box-sizing:border-box;display:grid;place-items:center;text-indent:0}
 #quickActions #actionToggle .quick-bolt{display:block;width:22px;height:22px;margin:0;padding:0;flex:none;pointer-events:none}
+
+#notesPage{max-width:1300px}#notesPage [hidden]{display:none!important}#notesBoard .quick-head{margin-bottom:16px}#notesOwner{margin-left:auto;color:var(--muted);font-size:12px}#noteSearch,#noteTitle{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}#noteSearch{max-width:380px;margin-bottom:16px}#noteCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}.note-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:12px;min-height:180px;padding:16px;border-radius:12px;overflow:hidden}.note-card.pinned{border-color:var(--accent)}.note-card-top{display:flex;justify-content:space-between;color:var(--accent);font-size:12px}.note-card strong{font-size:16px;overflow-wrap:anywhere}.note-preview{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.note-card small{margin-top:auto;color:var(--muted)}.note-create{justify-content:center;align-items:center;border-style:dashed;color:var(--accent)}.note-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.note-actions span{flex:1}#noteDelete{color:var(--warn)}#noteTitle{font-size:24px;font-weight:650;border-color:transparent;background:transparent}#noteEditor{min-height:65vh}#notesPage #vaultNotes{min-height:max(360px,55vh);border-color:transparent;background:transparent;padding:12px 4px}#notesPage #vaultNotes:focus{border-color:var(--line)}#noteEditor .note-toolbar{border-block:1px solid var(--line);padding:8px 0}@media(max-width:600px){#noteCards{grid-template-columns:1fr}#noteTitle{font-size:21px}#noteEditor{padding:10px}}
+
+.note-toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--card)}
+
+/* Notes: consistent theme-aware controls and centered toolbar icons. */
+#notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 13px/1 system-ui,sans-serif;box-shadow:none;white-space:nowrap;cursor:pointer}
+#notesPage #noteNew{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#notesPage .note-actions{gap:6px;align-items:center}
+#notesPage #noteEditor .note-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0}
+#notesPage .note-toolbar button{width:40px;min-width:40px;max-width:40px;flex:0 0 40px;padding:0}
+#notesPage .note-toolbar button svg{display:block;width:20px;height:20px;flex:none;margin:0;pointer-events:none}
+#notesPage #noteNew:hover,#notesPage .note-actions button:hover,#notesPage .note-toolbar button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+#notesPage .note-toolbar button[aria-pressed="true"],#notesPage #notePin.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#notesPage #noteDelete{color:var(--warn)}
+#notesPage #noteDelete:hover{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+#notesPage button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(pointer:coarse){#notesPage .note-toolbar button{width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;flex-basis:44px}#notesPage #noteNew,#notesPage .note-actions button{height:44px;min-height:44px}}
