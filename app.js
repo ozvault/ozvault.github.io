@@ -473,6 +473,8 @@ async function refreshPatchLink(){
 }
 function syncQuick(){
   $("quickLinks").hidden=!quickOpen;$("app").hidden=quickOpen||!!personalView;
+  $("vbtn").hidden=$("app").hidden;
+  if($("vbtn").hidden&&!$("vmenu").hidden)closeMenu();
   if(quickOpen)refreshPatchLink();
   const vacationOpen=personalView==="vacation";
   $("vacationPage").hidden=!vacationOpen;
