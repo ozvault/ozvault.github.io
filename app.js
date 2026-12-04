@@ -450,7 +450,7 @@ function fillProf(){
   const switchButton=$("charSwitch"),singleCharacter=$("singleCharacter");
   $("pname").textContent=singleCharacter.textContent=name;
   singleCharacter.hidden=many;
-  $("charRename").hidden=many;
+  $("charRename").hidden=many||!unnamed;
   switchButton.hidden=!many;
   switchButton.title="Switch character: "+name;
   switchButton.setAttribute("aria-label",switchButton.title);
