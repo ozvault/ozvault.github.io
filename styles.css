@@ -179,7 +179,7 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){.celebration{display:none}li.swipe-right,li.swipe-left{transform:none!important}}
 
 /* Compact inline multi-entry tasks */
-.subtoggle{display:inline;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:normal}.subtoggle:hover .subname{color:var(--accent)}.subcount{font-size:11px;color:var(--accent);white-space:nowrap;margin-left:3px}.subchevron{font-size:11px;color:var(--muted)}li.done .subname{text-decoration:line-through;color:var(--muted)}li.done .subcount{color:var(--ok)}li.done .n>b:has(.subtoggle){text-decoration:none}.subparentlink{margin-left:4px;color:var(--muted);text-decoration:none}.subpanel{flex-basis:100%;width:100%;border-left:1px solid var(--line);padding:0 0 0 9px;margin:3px 0 2px}.subpanel[hidden],#subFields[hidden]{display:none}.subitem{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:3px 2px;font-size:13px;line-height:1.35;color:var(--text);cursor:pointer}.subitem:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.subitem[aria-pressed="true"]{color:var(--muted);text-decoration:line-through}.subitem small{display:block;color:var(--muted);font-size:11px}.subitem:disabled{cursor:default;opacity:.6}.subeditor{border-bottom:1px solid var(--line);padding:5px 0;margin:4px 0;display:grid;gap:4px}.subeditor .row{margin-top:0}.multioption{display:flex!important;align-items:center;gap:7px}dialog{max-height:90dvh;overflow:auto}@media(pointer:coarse){.subitem{padding:7px 2px}}
+.subtoggle{display:inline;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:normal}.subtoggle:hover .subname{color:var(--accent)}.subcount{font-size:11px;color:var(--accent);white-space:nowrap;margin-left:3px}.subchevron{color:var(--muted)}li.done .subname{text-decoration:line-through;color:var(--muted)}li.done .subcount{color:var(--ok)}li.done .n>b:has(.subtoggle){text-decoration:none}.subparentlink{margin-left:4px;color:var(--muted);text-decoration:none}.subpanel{flex-basis:100%;width:100%;border-left:1px solid var(--line);padding:0 0 0 9px;margin:3px 0 2px}.subpanel[hidden],#subFields[hidden]{display:none}.subitem{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:3px 2px;font-size:13px;line-height:1.35;color:var(--text);cursor:pointer}.subitem:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.subitem[aria-pressed="true"]{color:var(--muted);text-decoration:line-through}.subitem small{display:block;color:var(--muted);font-size:11px}.subitem:disabled{cursor:default;opacity:.6}.subeditor{border-bottom:1px solid var(--line);padding:5px 0;margin:4px 0;display:grid;gap:4px}.subeditor .row{margin-top:0}.multioption{display:flex!important;align-items:center;gap:7px}dialog{max-height:90dvh;overflow:auto}@media(pointer:coarse){.subitem{padding:7px 2px}}
 
 /* Add entry is available in edit mode in either layout. */
 body .add{display:none}body.edit .add{display:flex}body.edit section.col .add{display:none}
@@ -494,8 +494,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 /* Entry tools */
 #app .subcount{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-#app .shop-ring{width:16px;height:16px;flex:none;fill:none;stroke-width:3;stroke:var(--line)}
-#app .shop-ring circle+circle{stroke:var(--accent);stroke-linecap:round}
 #app li.all-complete{color:var(--ok);text-align:center;justify-content:center;background:color-mix(in srgb,var(--ok) 8%,transparent);border-radius:6px;padding:12px 8px;font-size:12px}
 .streak-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.streak-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}.streak-grid strong{font-size:20px}.streak-grid>div:first-child strong{color:var(--accent)}
 
@@ -595,3 +593,5 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #app .tracker-streak-item strong{display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 #app .tracker-streak-item svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none}
 #app .tracker-streak-item small{font-size:11px;color:var(--muted);text-align:center}
+#app .subtoggle .subchevron .ico{width:18px;height:18px;vertical-align:middle;stroke-width:2.5}
+#app .subtoggle[aria-expanded="true"] .subchevron .ico{transform:rotate(90deg)}

@@ -178,7 +178,7 @@ function render(){
       if(subs(t).length){
         const expanded=!!t.subOpen||!!Q;
         const toggle=document.createElement("button");toggle.type="button";toggle.className="subtoggle";
-        toggle.setAttribute("aria-expanded",String(expanded));toggle.innerHTML=`<span class="subname">${esc(t.name)}</span> <span class="subcount"><svg class="shop-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="${100*subCount(t,done)/subs(t).length} 100" transform="rotate(-90 12 12)"/></svg>${subCount(t,done)}/${subs(t).length}</span> <span class="subchevron" aria-hidden="true">${expanded?"▾":"▸"}</span>`;
+        toggle.setAttribute("aria-expanded",String(expanded));toggle.innerHTML=`<span class="subname">${esc(t.name)}</span> <span class="subcount">${subCount(t,done)}/${subs(t).length}</span> <span class="subchevron" aria-hidden="true">${ICO('<path d="m9 4 8 8-8 8"/>')}</span>`;
         toggle.onclick=()=>{if(Q)return;t.subOpen=!expanded;save();render()};
         const title=li.querySelector(".n>b");title.replaceChildren(toggle);
         if(t.url){const link=document.createElement("a");link.href=t.url;link.target="_blank";link.rel="noopener";link.className="subparentlink";link.textContent="↗";link.title="Open entry link";link.setAttribute("aria-label","Open entry link");title.appendChild(link)}
