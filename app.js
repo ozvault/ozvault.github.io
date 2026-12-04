@@ -191,7 +191,7 @@ function render(){
     matches+=shown.length;if((Q&&!shown.length)||(!Q&&!editMode&&sectionView!=="all"&&sectionView!==k))sec.hidden=true;app.appendChild(sec)}
   if(Q&&!matches){const empty=document.createElement("div");empty.className="search-empty";empty.innerHTML=`${ICO('<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 8l4 4m0-4-4 4"/>')}<strong>No matching entries</strong><p>Try searching for a different entry.</p><button type="button">Clear search</button>`;empty.querySelector("button").onclick=()=>$("clearSearch").click();app.appendChild(empty)}
   POP=null;TICK=null;
-  document.title=(REM?"("+REM+") ":"✓ ")+"RS Checklist";
+  document.title=(REM?"("+REM+") ":"✓ ")+"OzVault";
   updateBulk();tick()}
 
 function tick(){
@@ -259,9 +259,9 @@ function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],
   const [t]=from.splice(i,1);if(fk!==tk){clearTask(t,S.done[fk]);t.skipped=false}
   const to=S.tasks[tk];let j=before?to.findIndex(x=>x.id===before):-1;if(j<0)j=to.length;to.splice(j,0,t);save();render()}
 function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permission==="granted"))return;
-  const plain=()=>{try{new Notification("RS Checklist",{body:m})}catch(e){}};
+  const plain=()=>{try{new Notification("OzVault",{body:m,icon:"icon-192.png"})}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
-  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
+  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("OzVault",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
 function runePixelsUrl(name){return "https://runepixels.com/players/"+encodeURIComponent(String(name).trim().toLowerCase())+"/skills"}
 function fillProf(){
   const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;

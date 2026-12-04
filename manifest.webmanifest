@@ -1,6 +1,6 @@
 {
-  "name": "RS Checklist",
-  "short_name": "RS Checklist",
+  "name": "OzVault",
+  "short_name": "OzVault",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
