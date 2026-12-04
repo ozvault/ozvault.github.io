@@ -61,6 +61,8 @@ body.compact li input[type=checkbox]{margin-top:0;width:16px;height:16px}
 body.compact .a{padding:0 4px}
 body.compact .note{display:none;margin:0 0 2px 0;padding-left:2px;font-size:12.5px}
 body.compact li.open .note{display:block}
+body.compact #app.show-task-notes .note{display:block}
+#app.show-task-notes .info{display:none}
 body.compact .info{display:inline}
 body.compact .row{margin-top:6px}
 body.compact .row button{padding:3px 9px;font-size:13px}
@@ -211,8 +213,8 @@ body.compact .a{padding:4px;border-radius:6px}.a:hover{background:var(--surface)
 body.compact .row{margin-top:10px;gap:7px}body.compact .row button{padding:6px 10px;font-size:12px}
 section>.row{padding-top:3px}section>.row button{flex:1 1 auto}
 button[data-all]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))!important;background:color-mix(in srgb,var(--ok) 9%,var(--surface))!important}
-button[data-new],dialog button[type="submit"],#go,#dl,#tClose{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important;font-weight:750!important}
-button[data-new]:hover,dialog button[type="submit"]:hover,#go:hover,#dl:hover,#tClose:hover{filter:brightness(.94)}
+button[data-new],dialog button[type="submit"],#go,#dl{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important;font-weight:750!important}
+button[data-new]:hover,dialog button[type="submit"]:hover,#go:hover,#dl:hover{filter:brightness(.94)}
 body.edit section>.add{margin-top:9px}button[data-new]{width:100%;padding:8px 12px;min-height:36px!important}
 #defs,#bDel{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))!important;background:color-mix(in srgb,var(--warn) 7%,var(--surface))!important}
 button.on:not(.a):not(.swb){color:var(--accent);border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important}
@@ -241,7 +243,23 @@ body.edit li.hid>.n{opacity:.65}
 body.edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
 
 /* Accent swatches are colour samples, not standard dialog buttons. */
+#dlgT{width:min(380px,calc(100% - 24px));padding:0;border-radius:14px}
+.settings-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+#settingsTitle{margin:0;font-size:17px}
+#tClose{min-width:34px;height:34px;padding:0;font-size:21px;line-height:1;background:var(--surface);border-color:var(--line);color:var(--text)}
+#tClose:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:var(--accent)}
+.settings-appearance{display:grid;gap:10px;padding:16px 18px 18px;font-size:13px}
+.settings-theme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#dlgT .settings-theme button{min-height:34px;padding:4px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted)}
+#dlgT .settings-theme button.on{border-color:var(--line);background:var(--card);color:var(--text)}
 #dlgT #acRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px}
+#dlgT .settings-toggle{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:14px 18px;border-top:1px solid var(--line);color:var(--text);font-size:13px;cursor:pointer}
+#dlgT .settings-toggle input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.settings-switch{display:flex;align-items:center;flex:0 0 36px;height:22px;padding:3px;box-sizing:border-box;border-radius:20px;background:var(--line)}
+.settings-switch::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--muted)}
+.settings-toggle input:checked + .settings-switch{background:var(--accent)}
+.settings-toggle input:checked + .settings-switch::before{transform:translateX(14px);background:var(--bg)}
+.settings-toggle input:focus-visible + .settings-switch{outline:2px solid var(--accent);outline-offset:3px}
 #dlgT #acRow .swb,#dlgT #acRow #acCustom{box-sizing:border-box;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0!important;margin:0;border-radius:50%;border:2px solid transparent;outline:1px solid var(--line);outline-offset:2px;overflow:hidden;box-shadow:none}
 #dlgT #acRow .on{outline:2px solid var(--text);outline-offset:2px}
 #dlgT #acRow :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
