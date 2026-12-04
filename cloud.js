@@ -27,9 +27,6 @@ function localSnapshot() { return window.RSChecklist.getRoot(); }
 function showAccount(user) {
   activeUser = user || null;
   const name=user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Discord user";
-  const greeting=document.getElementById("dashGreeting");
-  const displayName=user?.user_metadata?.full_name || user?.user_metadata?.name || user?.user_metadata?.preferred_username;
-  if(greeting) greeting.textContent=displayName?`Welcome back, ${displayName}!`:"Welcome back!";
   card.classList.toggle("connected",!!user); menuBtn.hidden=!user; if(!user){lastSync=null;document.getElementById("cloudMenu").hidden=true;menuBtn.setAttribute("aria-expanded","false");}
   if (!user) syncReady = false;
   const label = user ? "Discord connected" : "Connect Discord";
