@@ -113,7 +113,7 @@ li.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 body.edit .sc{display:inline-block}
 body.edit .dc{display:none}
 #pname{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-.cmenu{position:fixed;z-index:30;min-width:240px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.cmenu{position:fixed;z-index:30;min-width:240px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:var(--shadow)}
 .cmenu[hidden]{display:none}
 .cmenu .mh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
 .cmenu .mi{display:flex;align-items:center;gap:2px;border-radius:6px}
@@ -215,7 +215,6 @@ dialog input[type=text],dialog textarea,dialog select{background:var(--bg);borde
 dialog .row button{min-height:37px;padding:8px 13px!important;font-size:13px!important}dialog form>.row:last-child{margin-top:18px;justify-content:flex-end}dialog form>.row:last-child button{min-width:90px}
 #eWa,#subAdd{color:var(--accent)}#subAdd{width:100%;margin-top:8px}.multioption{padding:10px;background:var(--surface);border-radius:9px}.subeditor{padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;gap:7px}
 .subpanel{border-left:2px solid var(--line);padding-left:10px}.subitem{border-radius:5px;padding:5px 3px}
-.cmenu{box-shadow:var(--shadow)}
 @media(max-width:1600px){body.compact header{padding:10px 16px}.mnu{min-width:42px;min-height:38px!important}}
 @media(max-width:640px){body.compact main{padding:10px;gap:10px}body.compact section{padding:12px}body.compact header{padding:8px 10px}dialog{padding:16px}body.compact li{padding:6px 2px}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
@@ -229,7 +228,7 @@ body.compact li:has(.subpanel)>.a{flex-shrink:0;padding-top:2px;padding-bottom:2
 .hidden-tag{display:none}
 body.edit li.hid{opacity:1}
 body.edit li.hid>.n{opacity:.65}
-body.edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
+body.searching:not(.edit) li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
 
 /* Accent swatches are colour samples, not standard dialog buttons. */
 .settings-appearance{display:grid;gap:10px;padding-bottom:14px;font-size:13px}
@@ -320,8 +319,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 #trackerToolbar :is(#vbtn,#edit),#searchReset{color:var(--text);background:var(--surface);border-color:var(--line)}
 #trackerToolbar #vbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 #trackerToolbar #vbtn svg{width:17px;height:17px;flex:none}
-#trackerToolbar #vbtn:hover,#trackerToolbar #vbtn[aria-expanded=true],#searchReset:hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
-#trackerToolbar #vbtn.on{color:var(--accent)}
+#trackerToolbar #vbtn.on,#searchStatus #searchReset:hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 #vmenu{color:var(--text)}
 #vmenu .opt:has(input:checked){color:var(--accent)}
 #vmenu .opt:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
@@ -492,12 +490,19 @@ body.compact #app .n .note{margin:3px 0 0;padding:0;font-size:12px;line-height:1
   #app .task-name-toggle{display:inline-flex;align-items:center;min-height:44px}
 }
 .entry-action-label{display:none}
-body.compact.edit #app li[data-task-id]{flex-wrap:wrap}
-body.compact.edit #app li>.a:is(.en,.hd,.del){display:inline-flex;width:auto;flex:0 0 auto;gap:4px;padding:3px 6px;border-color:var(--line);background:var(--surface)}
+body.compact.edit #app li[data-task-id]{display:grid;grid-template-columns:max-content minmax(0,1fr) 4rem 5rem 4.5rem;grid-template-areas:"select name edit hide delete";column-gap:8px}
+body.compact.edit #app li>.sc{grid-area:select}
+body.compact.edit #app li>.n{grid-area:name}
+body.compact.edit #app li>.n>b{min-width:0}
+body.compact.edit #app li>.en{grid-area:edit}
+body.compact.edit #app li>.hd{grid-area:hide}
+body.compact.edit #app li>.del{grid-area:delete;margin-inline-start:0}
+body.compact.edit #app li>.del::before{inset-inline-start:-5px}
+body.compact.edit #app li>.a:is(.en,.hd,.del){display:inline-flex;width:100%;gap:4px;padding:3px 6px;border-color:var(--line);background:var(--surface)}
 body.compact.edit #app li>.a:is(.en,.hd,.del):hover{color:var(--accent);border-color:var(--accent)}
 body.edit #app .entry-action-label{display:inline;font-size:12px}
-@media(max-width:640px),(pointer:coarse){
-  body.compact.edit #app li[data-task-id]>.n{flex:1 1 calc(100% - 40px)}
+@container (max-width:420px){
+  body.compact.edit #app li[data-task-id]{grid-template-columns:max-content repeat(3,minmax(0,1fr));grid-template-areas:"select name name name" ". edit hide delete"}
 }
 @media(pointer:coarse){
   body.compact.edit #app li>.a{min-width:44px;min-height:44px}
@@ -521,7 +526,7 @@ body.edit #app .entry-action-label{display:inline;font-size:12px}
   --ok:#237146;
   --warn:#c62828;
 }
-:root[data-theme="light"] #trackerToolbar :is(#vbtn,#edit).on{
+:root[data-theme="light"] #trackerToolbar #edit.on{
   color:var(--accent)!important;
   border-color:var(--accent)!important;
   background:color-mix(in srgb,var(--accent) 10%,var(--card))!important;
@@ -691,7 +696,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #filterChips button span{flex:none;color:var(--muted);font-size:16px;line-height:1}
 #filterChips button:hover{border-color:var(--accent)}
 #searchStatus #searchReset{margin-inline-start:auto;color:var(--muted)}
-#searchStatus #searchReset:hover{color:var(--accent)}
 #entryOptions{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px}
 #entryOptions[open]{padding-bottom:12px}
 #entryOptions summary{padding-block:10px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}

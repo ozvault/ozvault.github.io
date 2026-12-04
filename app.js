@@ -635,11 +635,13 @@ $("sideHidden").onchange=e=>{Object.keys(CYCLES).forEach(k=>S.showHidden[k]=e.ta
 $("sideDone").onchange=e=>{ROOT.hideDone=e.target.checked;save();render()};
 function syncSidebar(){
   const keys=Object.keys(CYCLES),showHidden=keys.every(k=>S.showHidden[k]);
+  const showingAnyHidden=keys.some(k=>S.showHidden[k]);
   $("sideHidden").checked=showHidden;
+  $("sideHidden").indeterminate=showingAnyHidden&&!showHidden;
   $("sideDone").checked=!!ROOT.hideDone;
   $("sideHidden").disabled=!!Q;
   $("sideDone").disabled=!!Q;
-  $("vbtn").classList.toggle("on",!!(keys.some(k=>S.showHidden[k])||ROOT.hideDone||ROOT.doneLast||BTNS.some(([k])=>ROOT.btnOff?.[k])));
+  $("vbtn").classList.toggle("on",!!(showingAnyHidden||ROOT.hideDone||ROOT.doneLast));
   const trackerActive=!quickOpen&&!personalView;
   const trackerNav=document.querySelector("[data-view=all]");
   trackerNav.classList.toggle("on",trackerActive);
