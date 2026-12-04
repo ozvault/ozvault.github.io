@@ -409,20 +409,32 @@ function fillProf(){
   rp.hidden=unnamed;if(unnamed)rp.removeAttribute("href");else rp.href=runePixelsUrl(name);
   $("charName").hidden=!unnamed;
   rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
-  $("pname").textContent=name;$("charSwitch").dataset.initial=Array.from(name)[0]?.toUpperCase()||"?";$("charSwitch").title="Switch character: "+name;$("charSwitch").setAttribute("aria-label","Switch character: "+name);$("bell").classList.toggle("on",!!ROOT.notif);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;
+  const switchButton=$("charSwitch"),singleCharacter=$("singleCharacter");
+  $("pname").textContent=singleCharacter.textContent=name;
+  singleCharacter.hidden=many;
+  switchButton.hidden=!many;
+  switchButton.title="Switch character: "+name;
+  switchButton.setAttribute("aria-label",switchButton.title);
+  switchButton.setAttribute("aria-expanded","false");
+  $("bell").classList.toggle("on",!!ROOT.notif);
   $("charAdd").hidden=many||!unnamed;
   m.innerHTML='<div class="mh">Character settings</div>';
   ids.forEach(id=>{const p=ROOT.profiles[id],cur=id===ROOT.current,r=document.createElement("div");r.className="mi"+(cur?" cur":"");
     r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
     r.querySelector(".mr").onclick=()=>openProf("ren",id);const d=r.querySelector(".md");if(d)d.onclick=()=>delProf(id);m.appendChild(r)});
   const add=document.createElement("button");add.className="mnew";add.textContent="＋ Add character";add.onclick=()=>openProf("new");m.appendChild(add);
-  const sm=$("switchMenu");sm.innerHTML='<div class="mh">Switch character</div>';ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)})}
+  const sm=$("switchMenu");
+  sm.hidden=true;sm.replaceChildren();
+  if(!many)return;
+  sm.innerHTML='<div class="mh">Switch character</div>';
+  ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)});
+}
 $("charName").onclick=()=>openProf("ren",ROOT.current);
 $("charAdd").onclick=()=>openProf("new");
 const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"],["switchMenu","charSwitch"],["cloudMenu","cloudMenuBtn"]];
 function closeMenu(){MENUS.forEach(([m,b])=>{$(m).hidden=true;$(b).setAttribute("aria-expanded","false")})}
-MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMenu();if(!open)return;
+MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMenu();if(!open||(bi==="charSwitch"&&$(bi).hidden))return;
   m.hidden=false;const r=$(bi).getBoundingClientRect();
   m.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-Math.min(m.scrollHeight+12,innerHeight-16)-8))+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";m.style.maxHeight=Math.max(160,innerHeight-parseFloat(m.style.top)-8)+"px";$(bi).setAttribute("aria-expanded","true")});
 document.addEventListener("pointerdown",e=>{if(MENUS.some(([m,b])=>$(m).contains(e.target)||$(b).contains(e.target)))return;closeMenu()});

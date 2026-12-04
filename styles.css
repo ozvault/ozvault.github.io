@@ -387,6 +387,7 @@ body:not(.nav-expanded) .sidebar-credit{display:none}
 
 /* Compact character controls */
 #tb.sidebar .character-group .character-row{flex-direction:row;align-items:center;gap:5px}
+#singleCharacter{flex:1;min-width:0;padding-inline:8px;font-size:14px;overflow-wrap:anywhere}
 #tb.sidebar .character-row #charSwitch{display:flex;flex:1;width:auto;min-width:0;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
 #charSwitch #pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tb.sidebar .character-row #pbtn{flex:0 0 34px;width:34px;justify-content:center;border:1px solid var(--line);border-radius:8px}
