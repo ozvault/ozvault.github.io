@@ -460,19 +460,22 @@ body.compact #app{width:100%;max-width:1450px;grid-template-columns:repeat(3,min
 /* Consistency pass */
 html{scrollbar-gutter:stable;scrollbar-color:var(--muted) transparent;scrollbar-width:thin}
 #workspace,#app,.n{min-width:0} #app .timer{font-variant-numeric:tabular-nums;white-space:nowrap}
-body.compact #app li:not(.empty-state){align-items:flex-start;gap:6px;user-select:none}
-body.compact #app li>.dc,body.compact #app li>.sc{flex:none;margin:4px 0 0}
-body.compact #app li>.a{box-sizing:border-box;width:26px;height:26px;flex:0 0 26px;padding:3px;align-items:center;justify-content:center}
+body.compact #app li[data-task-id]{--row-control:26px;--row-checkbox:17px;align-items:flex-start;gap:6px;user-select:none}
+body.compact #app li>.dc,body.compact #app li>.sc{flex:none;margin:calc((var(--row-control) - var(--row-checkbox)) / 2) 0 0}
+body.compact #app li>.a{width:var(--row-control);height:var(--row-control);flex:0 0 var(--row-control);padding:3px;align-items:center;justify-content:center}
 body.compact:not(.edit):not(.no-wk) #app li>.wk,
 body.compact:not(.edit):not(.no-hd) #app li>.hd{display:inline-flex}
-body.compact #app li>.a:not(.ed):not(.ph){vertical-align:top}
-body.compact #app li>.n{padding-top:3px;min-width:0}
+body.compact #app li>.n{padding-top:calc((var(--row-control) - 20px) / 2);line-height:20px}
+body.compact #app .n .note{margin:3px 0 0;padding:0;font-size:12px;line-height:1.45}
 #app li.hid{opacity:1} #app li.hid>.n{opacity:.82} #app li.done .n>b{color:var(--muted)}
 #app mark{background:color-mix(in srgb,var(--accent) 28%,var(--card));color:var(--text);border-radius:2px}
 #app li.over{outline:2px solid var(--accent);outline-offset:-2px} #app li.dragging{opacity:.55}
 #tb.sidebar button.on{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 @media(min-width:701px){body:not(.nav-expanded) #tb.sidebar #charSwitch::before{content:none}body:not(.nav-expanded) #tb.sidebar #charSwitch .char-chevron{display:none}body:not(.nav-expanded) #tb.sidebar .sideicon{width:22px}body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}}
-@media(pointer:coarse){body.compact #app li:not(.empty-state){min-height:36px}body.compact #app li>.a{height:32px}body.compact #app li>.dc,body.compact #app li>.sc{width:20px;height:20px;margin-top:5px}}
+@media(pointer:coarse){
+  body.compact #app li[data-task-id]{--row-control:32px;--row-checkbox:20px;min-height:36px}
+  body.compact #app li>.dc,body.compact #app li>.sc{width:var(--row-checkbox);height:var(--row-checkbox)}
+}
 .entry-action-label{display:none}
 body.compact.edit #app li[data-task-id]{flex-wrap:wrap}
 body.compact.edit #app li>.a:is(.en,.hd,.del){display:inline-flex;width:auto;flex:0 0 auto;gap:4px;padding:3px 6px;border-color:var(--line);background:var(--surface)}
@@ -552,7 +555,8 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #app .sub{align-items:center;flex-wrap:wrap}
 
 /* Entry tools */
-#app .subcount{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#app .subcount{padding:0 4px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+#app li.done .subcount{color:var(--ok)}
 .streak-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.streak-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}.streak-grid strong{font-size:20px}.streak-grid>div:first-child strong{color:var(--accent)}
 
 /* Plain reset countdown, without a badge background. */
