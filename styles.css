@@ -504,3 +504,11 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 .quick-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}.quick-copy strong{font-size:14px;font-weight:600}.quick-copy small{font-size:12px;color:var(--muted)}.quick-out{flex:none;color:var(--muted)}
 @container (max-width:650px){.quick-grid{grid-template-columns:1fr}#quickLinks{padding:14px}}
 @media(max-width:700px){.quick-grid{grid-template-columns:1fr}#quickLinks{padding:14px}}
+
+/* Center the character icon in the collapsed desktop sidebar. */
+@media(min-width:701px){
+ body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch{display:grid;place-items:center;gap:0;padding:0;min-width:0;}
+ body:not(.nav-expanded) #tb.sidebar #charSwitch #pname,body:not(.nav-expanded) #tb.sidebar #charSwitch .char-chevron{display:none!important;}
+ body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon{width:22px;height:22px;overflow:visible;}
+ body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon svg{overflow:visible;}
+}
