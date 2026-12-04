@@ -42,7 +42,7 @@ const DEFAULTS = {
     {name:"God Statues"},
     {name:"Troll Invasion"},
     {name:"Effigy Incubator"},
-    {name:"Dream of Iaia XP"}
+    {name:"Dream Of Iaia"}
   ]
 };
 // Reset times are UTC. Weekly resets Wednesday 00:00 UTC, monthly on the 1st.
