@@ -8,7 +8,7 @@ const autoWiki=n=>WIKI_S+encodeURIComponent(n);
 function wikiBtn(t){if(!t.wiki)return`<span class="a wk ph" aria-hidden="true">${BOOK}</span>`;const tt=t.wiki.indexOf(WIKI_S)===0?"Search the RS Wiki":"Open wiki page";
   return `<a class="a wk" href="${esc(t.wiki)}" target="_blank" rel="noopener" title="${tt}" aria-label="${tt}: ${esc(t.name)}">${BOOK}</a>`}
 const BOOK=ICO('<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>');
-const ACC={gold:["#f2b84b","#a66a00"],blue:["#5aa9ff","#1a62c9"],green:["#5fd38d","#1d7a45"],red:["#ff7a7a","#c02f2f"],purple:["#b794f6","#6b3fc0"],teal:["#4fd1c5","#0f7f78"],
+const ACC={gold:["#f2b84b","#805600"],blue:["#5aa9ff","#1a62c9"],green:["#5fd38d","#1d7a45"],red:["#ff7a7a","#c02f2f"],purple:["#b794f6","#6b3fc0"],teal:["#4fd1c5","#0f7f78"],
   orange:["#ff9f45","#b45309"],yellow:["#ffe066","#806600"],lime:["#b5e655","#4d7c0f"],emerald:["#34d399","#047857"],cyan:["#38d9f5","#0e7490"],
   indigo:["#8c9eff","#3f51b5"],magenta:["#e879f9","#a21caf"],pink:["#ff8cc6","#be185d"],coral:["#ff8a70","#bf4328"],silver:["#c9d1d9","#4b5563"]};
 const BTNS=[["wk","Wiki",()=>BOOK],["hd","Hide / show entry",()=>EYE]];
@@ -75,14 +75,15 @@ function resetLabel(k){const t=CYCLES[k].next(CYCLES[k].last(new Date()));
   return loc?(new Date().getTimezoneOffset()===0?loc:loc+" (00:00 UTC)"):"00:00 UTC"}
 function snap(msg){UNDO={cur:ROOT.current,p:JSON.stringify(ROOT.profiles)};toast(msg)}
 function toast(msg){$("tmsg").textContent=msg;$("toast").classList.add("show");clearTimeout(UT);UT=setTimeout(()=>$("toast").classList.remove("show"),8000)}
-function applyTheme(){const t=ROOT.theme||"dark";document.documentElement.dataset.theme=t;
+function applyTheme(){const t=ROOT.theme||"dark";
   const font=$("fontStyle");
   font.value=ROOT.fontStyle||"system";
   if(!font.value)font.value="system";
   document.documentElement.dataset.font=font.value;
   const light=t==="light"||(t==="auto"&&mq&&mq.matches),custom=/^#[0-9a-f]{6}$/i.test(ROOT.accent||""),name=ACC[ROOT.accent]?ROOT.accent:"gold";
+  document.documentElement.dataset.theme=light?"light":"dark";
   document.documentElement.style.setProperty("--accent",custom?readable(ROOT.accent,light):ACC[name][light?1:0]);
-  document.querySelector('meta[name=theme-color]').content=light?"#f5f4f0":"#000000";
+  document.querySelector('meta[name=theme-color]').content=light?"#f6f7f9":"#000000";
   const cp=$("acCustom");cp.classList.toggle("on",custom);cp.value=custom?ROOT.accent:ACC[name][0];
   document.querySelectorAll("[data-th]").forEach(b=>{const active=b.dataset.th===t;b.classList.toggle("on",active);b.setAttribute("aria-pressed",String(active))});
   document.querySelectorAll(".swb").forEach(b=>{b.style.background=ACC[b.dataset.ac][light?1:0];b.classList.toggle("on",!custom&&b.dataset.ac===name)})}
@@ -444,12 +445,11 @@ function fillProf(){
   const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;
   const unnamed=!name.trim()||name.trim().toLowerCase()==="main";
   rp.hidden=unnamed;if(unnamed)rp.removeAttribute("href");else rp.href=runePixelsUrl(name);
-  $("charName").hidden=!unnamed;
   rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;
-  const switchButton=$("charSwitch"),singleCharacter=$("singleCharacter");
-  $("pname").textContent=singleCharacter.textContent=name;
-  singleCharacter.hidden=many;
+  const switchButton=$("charSwitch");
+  $("pname").textContent=$("singleCharacterName").textContent=name;
+  $("singleCharacter").hidden=many;
   switchButton.hidden=!many;
   switchButton.title="Switch character: "+name;
   switchButton.setAttribute("aria-label",switchButton.title);
@@ -466,7 +466,7 @@ function fillProf(){
   sm.innerHTML='<div class="mh">Switch character</div>';
   ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)});
 }
-$("charName").onclick=()=>openProf("ren",ROOT.current);
+$("charRename").onclick=()=>openProf("ren",ROOT.current);
 const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"],["switchMenu","charSwitch"],["cloudMenu","cloudMenuBtn"]];
 function closeMenu(){MENUS.forEach(([m,b])=>{$(m).hidden=true;$(b).setAttribute("aria-expanded","false")})}
 MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMenu();if(!open||(bi==="charSwitch"&&$(bi).hidden))return;
