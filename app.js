@@ -43,12 +43,30 @@ function checkResets(){const n=new Date();let ch=false;
   for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.tasks[k].forEach(t=>{if(t.skipped)t.skipped=false});S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
   if(ch)save();return ch}
 function streakOf(k){return S.streak[k]||(S.streak[k]={n:0,best:0,last:0,p:null})}
+const UTC_DAY=864e5;
+function vacationPeriods(){return Array.isArray(ROOT.vacations)?ROOT.vacations:[]}
+function protectedReset(reset){
+  return vacationPeriods().some(period=>period&&period.start<reset&&reset<=period.end);
+}
+function continuesStreak(k,last,current){
+  if(!last||last>current)return false;
+  let reset=current;
+  while(reset>last){
+    const previous=CYCLES[k].prev(reset);
+    if(previous===last)return true;
+    if(!protectedReset(reset))return false;
+    reset=previous;
+  }
+  return reset===last;
+}
 function syncStreak(k,vis){const L=S.cycle[k];if(!L)return false;
+  const now=Date.now();
+  if(vacationPeriods().some(period=>period&&period.start<=now&&now<period.end))return false;
   const st=streakOf(k),d=S.done[k],full=vis.length>0&&vis.every(t=>d[t.id]);
-  if(full&&st.last!==L){st.p={n:st.n,best:st.best,last:st.last};st.n=st.last===CYCLES[k].prev(L)?st.n+1:1;st.last=L;st.best=Math.max(st.best,st.n);return true}
+  if(full&&st.last!==L){st.p={n:st.n,best:st.best,last:st.last};st.n=continuesStreak(k,st.last,L)?st.n+1:1;st.last=L;st.best=Math.max(st.best,st.n);return true}
   if(!full&&st.last===L&&st.p){st.n=st.p.n;st.best=st.p.best;st.last=st.p.last;st.p=null;return true}
   return false}
-function curStreak(k){const st=S.streak[k];if(!st)return 0;const L=S.cycle[k];return st.last===L||st.last===CYCLES[k].prev(L)?st.n:0}
+function curStreak(k){const st=S.streak[k];return st&&continuesStreak(k,st.last,S.cycle[k])?st.n:0}
 function resetLabel(k){const t=CYCLES[k].next(CYCLES[k].last(new Date()));
   const o=Object.assign(k==="monthly"?{day:"numeric",month:"short"}:{weekday:"short"},{hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
   let loc="";try{loc=new Date(t).toLocaleString([],o)}catch(e){}
@@ -224,6 +242,56 @@ $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN"
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);$("edit").setAttribute("aria-pressed",String(on));$("manageLabel").textContent=on?"Done editing":"Manage entries";$("edit").title=on?"Done editing":"Manage all checklist entries";$("manageIcon").setAttribute("d",on?"M5 12l4 4L19 6":"M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2");if(!on)SEL.clear();render()};
 $("tundo").onclick=()=>{if(!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UNDO.p);ROOT.current=ROOT.profiles[UNDO.cur]?UNDO.cur:Object.keys(ROOT.profiles)[0];UNDO=null;pick();save();fillProf();render();$("toast").classList.remove("show")};
 const trackerDisplayDefaults={showResetCountdowns:true,showStreakSummary:true,showTaskNotesInline:false};
+function pendingVacation(now=Date.now()){
+  return vacationPeriods().find(period=>period&&period.end>now);
+}
+const utcDate=timestamp=>new Date(timestamp).toISOString().slice(0,10);
+function syncVacationSettings(){
+  const now=Date.now(),period=pendingVacation(now),today=utcDate(now);
+  $("vacationDates").hidden=!!period;
+  $("vacationStop").hidden=!period;
+  if(!$("vacationStart").value)$("vacationStart").value=today;
+  if(period){
+    const active=period.start<=now;
+    $("vacationStatus").textContent=(active?"Active":"Scheduled")+" · "+utcDate(period.start)+" to "+utcDate(period.end-UTC_DAY)+" UTC";
+    $("vacationStop").textContent=active?"End vacation now":"Cancel scheduled vacation";
+  }else{
+    $("vacationStatus").textContent="";
+  }
+}
+function syncVacationLength(){
+  const custom=$("vacationLength").value==="custom";
+  $("vacationDaysField").hidden=!custom;
+  $("vacationDays").disabled=!custom;
+}
+$("vacationLength").onchange=syncVacationLength;
+$("vacationForm").onsubmit=e=>{
+  e.preventDefault();
+  const now=Date.now(),date=$("vacationStart").value,start=Date.parse(date+"T00:00:00Z");
+  const length=$("vacationLength").value;
+  const days=length==="custom"?$("vacationDays").valueAsNumber:Number(length);
+  const end=start+days*UTC_DAY;
+  if(pendingVacation(now))return syncVacationSettings();
+  if(!Number.isFinite(start)||utcDate(start)!==date||start<CYCLES.daily.last(new Date(now))){
+    $("vacationStatus").textContent="Enter today or a future date in YYYY-MM-DD format.";
+    return;
+  }
+  if(!Number.isSafeInteger(days)||days<1||end>Date.UTC(9999,11,31)+UTC_DAY){
+    $("vacationStatus").textContent="Enter a valid vacation length in whole days.";
+    return;
+  }
+  ROOT.vacations=[...vacationPeriods(),{start,end}];
+  e.target.reset();
+  syncVacationLength();
+  save();syncVacationSettings();render();
+};
+$("vacationStop").onclick=()=>{
+  const now=Date.now(),period=pendingVacation(now);
+  if(!period)return syncVacationSettings();
+  if(period.start>=now)ROOT.vacations=vacationPeriods().filter(item=>item!==period);
+  else period.end=now;
+  save();syncVacationSettings();render();
+};
 for(const key of Object.keys(trackerDisplayDefaults)){
   $(key).onchange=e=>{ROOT[key]=e.target.checked;save();render()};
 }
@@ -328,6 +396,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!docume
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{quickOpen=false;personalView="";Q="";$("q").value="";sectionView=b.dataset.view;try{localStorage.setItem("rschecklist-section-view",sectionView)}catch(e){}render()});
 function syncQuick(){
   $("quickLinks").hidden=!quickOpen;$("app").hidden=quickOpen||!!personalView;
+  const vacationOpen=personalView==="vacation";
+  $("vacationPage").hidden=!vacationOpen;
+  $("vacationNav").classList.toggle("on",vacationOpen);
+  $("vacationNav").setAttribute("aria-pressed",String(vacationOpen));
+  if(vacationOpen)syncVacationSettings();
   syncPersonal();
   drawLinks();
   $("quickNav").classList.toggle("on",quickOpen);$("quickNav").setAttribute("aria-pressed",String(quickOpen));
@@ -407,6 +480,7 @@ for(const b of document.querySelectorAll("[data-view]"))b.querySelector(".sideic
 const sidePaths={bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',io:'<path d="M4 12v8h16v-8M12 3v12m-4-4 4 4 4-4"/>',cloudAuthBtn:'<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-2 5 5 0 0 0 0 10z"/>',runePixels:'<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>',sideHidden:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',sideDone:'<path d="m5 12 4 4L19 6"/>'};for(const [id,path] of Object.entries(sidePaths))$(id).querySelector(".sideicon").innerHTML=ICO(path);
 function vaultData(){if(typeof S.notes!=="string")S.notes="";return S;}
 function openPersonal(view){if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";quickOpen=false;personalView=view;render();closeDrawer()}
+$("vacationNav").onclick=()=>openPersonal("vacation");
 function safeURL(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}catch(e){return ""}}
 function cleanNotes(html){const t=document.createElement("template");t.innerHTML=html;const allowed=new Set(["DIV","P","BR","B","STRONG","I","EM","U","H2","H3","UL","OL","LI","A","SPAN","BLOCKQUOTE"]);function walk(parent){for(const el of [...parent.children]){if(["SCRIPT","STYLE","IFRAME","OBJECT","SVG","MATH"].includes(el.tagName)){el.remove();continue}walk(el);if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);continue}const href=el.tagName==="A"?safeURL(el.getAttribute("href")):"",check=el.tagName==="SPAN"&&el.hasAttribute("data-note-check"),checked=el.getAttribute("data-note-check")==="1";for(const at of [...el.attributes])el.removeAttribute(at.name);if(href){el.href=href;el.target="_blank";el.rel="noopener noreferrer"}if(check){el.dataset.noteCheck=checked?"1":"0";el.contentEditable="false";el.setAttribute("role","checkbox");el.setAttribute("aria-checked",String(checked));el.tabIndex=0;el.textContent=checked?"☑":"☐"}}}walk(t.content);return t.innerHTML}
 let noteOwner=null,noteRendered=null,activeNote=null,editorId=null;const editor=$("vaultNotes");
@@ -494,6 +568,7 @@ window.rsConfirm=askConfirm;
  for(const [id,p] of Object.entries(ROOT.profiles))add("char:"+id,p.name,"Switch character"+(id===ROOT.current?" · Current":""),()=>{nav("all");switchProf(id)},"profile account","◎");
  add("newchar","Add character","Actions",()=>openProf("new"),"profile","+");
  add("manage","Manage entries","Actions",()=>{nav("all");if(!document.body.classList.contains("edit"))$("edit").click()},"edit tasks","✎");
+ add("vacation","Vacation mode","Navigation",()=>$("vacationNav").click(),"pause protect streak","▣");
  add("theme","Site settings","Settings",()=>$("theme").click(),"theme accent colour appearance celebrations quick actions reset countdowns streak summary task notes inline","⚙");
  for(const theme of ["dark","light","auto"])add("theme:"+theme,theme==="auto"?"Use system theme":"Use "+theme+" mode","Appearance",()=>{ROOT.theme=theme;save();applyTheme()},"theme","◐");
  add("backup","Backup & Restore","Settings",()=>$("io").click(),"export import settings","↕");

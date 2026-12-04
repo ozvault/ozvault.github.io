@@ -255,6 +255,16 @@ body.edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-bl
 .settings-toggle input:checked + .settings-switch{background:var(--accent)}
 .settings-toggle input:checked + .settings-switch::before{transform:translateX(14px);background:var(--bg)}
 .settings-toggle input:focus-visible + .settings-switch{outline:2px solid var(--accent);outline-offset:3px}
+#vacationForm{display:grid;gap:14px;max-width:520px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+#vacationForm p{margin:0;color:var(--muted);line-height:1.5}
+#vacationStatus:empty{display:none}
+#vacationDates:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#vacationDates label{display:grid;gap:4px;min-width:0}
+#vacationDates label[hidden]{display:none}
+#vacationDates :is(input,select){box-sizing:border-box;width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+#vacationDates button{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#vacationDates button:hover{background:var(--accent);border-color:var(--accent);filter:brightness(.94)}
+#vacationStop{color:var(--accent)}
 #dlgT #acRow .swb,#dlgT #acRow .accent-picker{box-sizing:border-box;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0!important;margin:0;border-radius:50%;border:2px solid transparent;outline:1px solid var(--line);outline-offset:2px;overflow:hidden;box-shadow:none}
 #dlgT #acRow .swb.on,#dlgT #acRow .accent-picker:has(#acCustom.on){outline:2px solid var(--text);outline-offset:2px}
 #dlgT #acRow .swb:focus-visible,#dlgT #acRow .accent-picker:has(#acCustom:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
