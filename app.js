@@ -59,6 +59,16 @@ function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{}
     migrateTask("weekly","monthly","water filtration");
     S.waterFiltrationMigrated=true;
   }
+  for(const tasks of Object.values(S.tasks))for(const task of tasks){
+    if(task.name!=="Invention Shop Run")continue;
+    for(const shop of subs(task)){
+      if(shop.name!=="Slayer Equipment"||!shop.note)continue;
+      shop.note=shop.note
+        .replace(/(^|[\r\n]|,\s*)[ \t]*Broad arrowheads[ \t]*,\s*/gi,"$1")
+        .replace(/,[ \t]*Broad arrowheads[ \t]*(?=\r?$|\n)/gi,"")
+        .replace(/^[ \t]*Broad arrowheads[ \t]*(?:\r?\n|$)/gim,"");
+    }
+  }
   for(const k in S.tasks)S.tasks[k].forEach(t=>{delete t.pinned;delete t.skipped;if(t.name==="Rune Shop Run"&&t.note==="Mage Bank, Wizards’ Guild, Lunar Isle, Mage of Zamorak, Pest Control, and Ali’s Discount Wares after The Feud")t.note="";if(t.name==="Invention Shop Run"&&t.note==="Slayer Equipment (any slayer master, or Burthorpe for separate stock): Enchanted gem pack, Broad arrowheads, Insulated boots\nZaff’s Superior Spellcasting (Varrock): Armour, staves, wands, orbs\nBetty’s Magic Emporium (Port Sarim): Armour, staves, wands, orbs\nLowe’s Archery Emporium (Varrock): Armour, crossbows, bows\nMartin Thwait’s Lost and Found (Rogue’s Den): Knives and claws\nWhite Knight Master Armoury (White Knights’ Castle): All items\nAli Morrisane, after Ali the Trader (Al Kharid): Blackjacks")t.note="";if(t.subs===undefined||(t.name==="Broad Arrowheads"&&Array.isArray(t.subs)&&t.subs.length===0&&!t.broadShopMigrated)){t.subs=defaultSubs(t.name);if(t.name==="Broad Arrowheads")t.broadShopMigrated=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}delete t.autoSub; if(subs(t).length){const d=S.done[k];if(subCount(t,d)===subs(t).length)d[t.id]=true;else delete d[t.id]}for(const sub of subs(t))delete sub.wiki;if(t.name==="Fort BXP"&&(t.wiki===undefined||t.wiki===autoWiki(t.name)))t.wiki="";if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT));localStorage.setItem(KEY+".modified",String(Date.now()))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
