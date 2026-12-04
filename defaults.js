@@ -2,41 +2,41 @@
 const WIKI="https://runescape.wiki/w/";
 const DEFAULTS = {
   daily: [
-    {name:"Nemi Forest", url:"https://www.reddit.com/r/NemiForest/new/", note:"Check r/NemiForest for the current location"},
-    {name:"Sinkholes", note:"2x"},
+    {name:"Nemi Forest", url:"https://www.reddit.com/r/NemiForest/new/"},
+    {name:"Sinkholes"},
     {name:"Runesphere"},
-    {name:"Crystal Tree Blossom", note:"Collect crystal tree blossom for perfect plus potions"},
-    {name:"Invention Machine", note:"Fill and collect from invention machine"},
+    {name:"Crystal Tree Blossom"},
+    {name:"Invention Machine"},
     {name:"Archaeology Research"},
-    {name:"Goebie Bands", note:"Supply Run"},
-    {name:"Menaphos Obelisk / Scarabs", note:"SoulObby’ FC"},
-    {name:"Big Chinchompa", note:"Private hunting instance"},
-    {name:"Fixate Charges", note:"Use x3 fixate charges for guaranteed artefacts (eg, Red Rum Relics III)"},
-    {name:"Arc Contracts", note:"Complete up to 7 contracts in the Arc for chimes and xp. Deplete claimed island."},
-    {name:"Rapid Growth", note:"Make plants grow faster up to 2x a day"},
-    {name:"Book of Char", note:"Drop logs on the ground and use book for fast firemaking xp"},
-    {name:"Bak Bolts", note:"Fletch bakriminel bolts. Every 6H"},
-    {name:"Ports", note:"Manage player owned port and buy resources from Black Marketeer"},
+    {name:"Goebie Bands"},
+    {name:"Menaphos Obelisk / Scarabs"},
+    {name:"Big Chinchompa"},
+    {name:"Fixate Charges"},
+    {name:"Arc Contracts"},
+    {name:"Rapid Growth"},
+    {name:"Book of Char"},
+    {name:"Bak Bolts"},
+    {name:"Ports"},
     {name:"Player Owned Farm"},
     {name:"Herb Run"},
-    {name:"Invention Shop Run", wiki:"", note:""}
+    {name:"Invention Shop Run", wiki:""}
   ],
   weekly: [
-    {name:"Reaper Tasks", note:"300 points cap"},
-    {name:"Thalmund’s Wares", note : "Check Wiki for Stock"},
-    {name:"Help Meg", note: "Check Wiki for Answers"},
+    {name:"Reaper Tasks"},
+    {name:"Thalmund’s Wares"},
+    {name:"Help Meg"},
     {name:"Tears of Guthix"},
     {name:"Herby Werby"},
-    {name:"Penguin Hide and Seek"},
+    {name:"Penguin Hide and Seek", url:"https://world60pengs.com/"},
     {name:"Agoroth"},
     {name:"Water Filtration"},
-    {name:"Miscellania", note:"Check approval rating and funds in coffer"},
+    {name:"Miscellania"},
     {name:"Fort BXP", wiki:""},
-    {name:"Soul Supplies", note:"Claim free supplies from Lupe’s Soul Supplies"},
-    {name:"Broad Arrowheads", note:"Taverly + any other slayer master"},
-    {name:"Rune Shop Run", note:""},
+    {name:"Soul Supplies"},
+    {name:"Broad Arrowheads"},
+    {name:"Rune Shop Run"},
     {name:"Circus"},
-    {name:"Advance Time", note:"Requires Time rune, which can be obtained via Runecrafting, pickpocketing Wizards’ Tower master mage or Heists"}
+    {name:"Advance Time"}
   ],
   monthly: [
     {name:"Giant Oyster"},
@@ -56,5 +56,5 @@ const CYCLES = {
 };
 
 const SHOP_SUBS={
-"Invention Shop Run":[["Slayer Equipment","Enchanted gem pack, broad arrowheads, insulated boots"],["Zaff’s Superior Spellcasting","Varrock: armour, staves, wands, orbs"],["Betty’s Magic Emporium","Port Sarim: armour, staves, wands, orbs"],["Lowe’s Archery Emporium","Varrock: armour, crossbows, bows"],["Martin Thwait’s Lost and Found","Rogue’s Den: knives and claws"],["White Knight Master Armoury","White Knights’ Castle: all items"],["Ali Morrisane","After Ali the Trader: blackjacks"]],
-"Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares","After The Feud"]]};
+"Invention Shop Run":[["Slayer Equipment"],["Zaff’s Superior Spellcasting"],["Betty’s Magic Emporium"],["Lowe’s Archery Emporium"],["Martin Thwait’s Lost and Found"],["White Knight Master Armoury"],["Ali Morrisane"]],
+"Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares"]]};
