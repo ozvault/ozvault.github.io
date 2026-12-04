@@ -116,6 +116,7 @@ function bindSwipe(li,onRight,onLeft){
 }
 
 const UI_ICONS={daily:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',weekly:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/>',monthly:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
+let streakSummaryOpen=true;
 function render(){
   document.body.classList.add("compact");
   syncView();syncSidebar();syncQuick();$("searchStatus").hidden=!Q||quickOpen||!!personalView;$("searchLabel").textContent="Filtered: "+$("q").value;$("clearSearch").hidden=!$("q").value;REM=0;
@@ -124,6 +125,9 @@ function render(){
   $("manageStatus").hidden=!editMode;
   const app=document.getElementById("app");app.innerHTML="";
   let matches=0;
+  const streakPanel=document.createElement("details");streakPanel.className="tracker-streak-summary";streakPanel.open=streakSummaryOpen;
+  streakPanel.innerHTML=`<summary>${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/>')}<strong>Streak summary</strong></summary><div class="tracker-streak-values"></div>`;
+  streakPanel.addEventListener("toggle",()=>{streakSummaryOpen=streakPanel.open});app.appendChild(streakPanel);
   for(const k in CYCLES){
     const sec=document.createElement("section");
     const all=S.tasks[k],done=S.done[k],vis=all.filter(t=>!t.hidden&&!t.skipped);
@@ -134,13 +138,12 @@ function render(){
     // Reopen sections collapsed automatically by older versions; preserve manual collapse.
     if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;save()}
     const stk=curStreak(k),sb=S.streak[k]?S.streak[k].best:0;
-    const stkT=stk?" · Streak "+stk+" "+CYCLES[k].unit+(stk>1?"s":"")+(sb>stk?" (best "+sb+")":""):(sb?" · Best streak "+sb:"");
     const shopRuns=all.filter(t=>subs(t).length),allShopRunsOpen=shopRuns.length>0&&shopRuns.every(t=>t.subOpen);
-    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong>${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="Section actions" aria-label="Section actions">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"Unmark all":"Mark all complete"}</button><button class="ed" data-sel>Select all</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}<button data-streak>Streak details</button>${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div></details></div>
-      <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" title="${esc('Resets '+resetLabel(k)+stkT)}"><span>Resets in <span class="timer" data-k="${k}"></span></span><span class="section-meta">${cnt===vis.length&&vis.length?'<span class="section-complete">Completed</span>':''}${stk?`<button type="button" class="section-streak" title="${esc(`Current streak: ${stk} ${CYCLES[k].unit}${stk===1?"":"s"} · Personal best: ${sb} ${CYCLES[k].unit}${sb===1?"":"s"}`)}" aria-label="${esc(`Current streak: ${stk} ${CYCLES[k].unit}${stk===1?"":"s"}. Personal best: ${sb} ${CYCLES[k].unit}${sb===1?"":"s"}`)}">${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/><path d="M12 22c-2 0-3-2-3-4 0-2 2-3 3-5 1 2 3 3 3 5 0 2-1 4-3 4Z"/>')}<span aria-hidden="true" class="streak-long">${stk} ${CYCLES[k].unit}${stk===1?"":"s"}</span><span aria-hidden="true" class="streak-short">${stk}${CYCLES[k].unit[0]}</span></button>`:""}</span></div><ul></ul>
+    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong>${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="Section actions" aria-label="Section actions">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"Unmark all":"Mark all complete"}</button><button class="ed" data-sel>Select all</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div></details></div>
+      <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" title="${esc('Resets '+resetLabel(k))}"><span>Resets in <span class="timer" data-k="${k}"></span></span></div><ul></ul>
       <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
     const streakDetails=()=>{const unit=CYCLES[k].unit;$("streakTitle").textContent=CYCLES[k].title+" streak";$("streakCurrent").textContent=stk+" "+unit+(stk===1?"":"s");$("streakBest").textContent=sb+" "+unit+(sb===1?"":"s");$("dlgStreak").showModal()};
-    sec.querySelector("[data-streak]").onclick=()=>{sec.querySelector(".section-menu").open=false;streakDetails()};const flame=sec.querySelector(".section-streak");if(flame)flame.onclick=streakDetails;
+    const streakButton=document.createElement("button");streakButton.type="button";streakButton.className="tracker-streak-item";streakButton.innerHTML=`<small>${CYCLES[k].title}</small><strong>${stk}</strong><small>${CYCLES[k].unit}${stk===1?"":"s"}</small>`;streakButton.title="Personal best: "+sb;streakButton.onclick=streakDetails;streakPanel.querySelector(".tracker-streak-values").appendChild(streakButton);
     const shopToggle=sec.querySelector("[data-shop-toggle]");if(shopToggle)shopToggle.onclick=()=>{if(Q)return;shopRuns.forEach(t=>t.subOpen=!allShopRunsOpen);save();render()};
     const menu=sec.querySelector(".section-menu");menu.addEventListener("toggle",()=>{if(menu.open)document.querySelectorAll(".section-menu[open]").forEach(other=>{if(other!==menu)other.open=false})});
     if(S.collapsed[k]&&!Q)sec.classList.add("col");
