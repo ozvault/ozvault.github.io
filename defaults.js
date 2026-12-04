@@ -56,5 +56,6 @@ const CYCLES = {
 };
 
 const SHOP_SUBS={
+"Broad Arrowheads":[["Taverley"],["Lumbridge"]],
 "Invention Shop Run":[["Slayer Equipment"],["Zaff’s Superior Spellcasting"],["Betty’s Magic Emporium"],["Lowe’s Archery Emporium"],["Martin Thwait’s Lost and Found"],["White Knight Master Armoury"],["Ali Morrisane"]],
 "Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares"]]};
