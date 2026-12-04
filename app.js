@@ -250,6 +250,7 @@ function tick(){
   const n=new Date();
   if(checkResets()){if(RS.length)notify(RS.join(", ")+" reset");RS=[];render();return}
   if(vacationActive(n.getTime())!==$("app").classList.contains("vacation-locked")){render();return}
+  remindBeforeReset(n);
   document.querySelectorAll(".timer").forEach(el=>{const k=el.dataset.k,l=CYCLES[k].last(n),ms=CYCLES[k].next(l)-n.getTime();
     el.textContent=fmt(ms);el.title="Next reset: "+new Date(CYCLES[k].next(l)).toLocaleString()+" · 00:00 UTC";const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&+sc.dataset.left>0)})}
 
@@ -375,10 +376,32 @@ $("defs").onclick=async()=>{if(await askConfirm("Replace all your tasks and prog
 function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],i=from.findIndex(x=>x.id===id);if(i<0)return;
   const [t]=from.splice(i,1);if(fk!==tk){clearTask(t,S.done[fk]);t.skipped=false}
   const to=S.tasks[tk];let j=before?to.findIndex(x=>x.id===before):-1;if(j<0)j=to.length;to.splice(j,0,t);save();render()}
-function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permission==="granted"))return;
-  const plain=()=>{try{new Notification("OzVault",{body:m,icon:"icon-192.png"})}catch(e){}};
+const RESET_REMINDER_MS=2*60*60*1000,resetReminders=new Map();
+function notificationsEnabled(){return ROOT.notif&&"Notification" in window&&Notification.permission==="granted"}
+function remindBeforeReset(now){
+  if(!notificationsEnabled()||vacationActive(now.getTime()))return;
+  for(const [key,cycle] of Object.entries(CYCLES)){
+    const deadline=cycle.next(cycle.last(now)),remaining=deadline-now.getTime();
+    if(remaining<=0||remaining>RESET_REMINDER_MS)continue;
+    const reminderKey=KEY+".reset-reminder."+ROOT.current+"."+key;
+    if(resetReminders.get(reminderKey)===deadline)continue;
+    if(!S.tasks[key].some(task=>!task.hidden&&!task.skipped&&!S.done[key][task.id]))continue;
+    resetReminders.set(reminderKey,deadline);
+    try{
+      if(localStorage.getItem(reminderKey)===String(deadline))continue;
+      localStorage.setItem(reminderKey,String(deadline));
+    }catch(e){}
+    const minutes=Math.ceil(remaining/60000);
+    const time=minutes>=60?Math.floor(minutes/60)+" hr"+(minutes%60?" "+minutes%60+" min":""):minutes+" min";
+    notify(`${ROOT.profiles[ROOT.current].name}: ${cycle.title} reset in ${time}. You still have unfinished tasks.`,reminderKey+"."+deadline);
+  }
+}
+function notify(m,tag){if(!notificationsEnabled())return;
+  const options={body:m,icon:"icon-192.png"};
+  if(tag)options.tag=tag;
+  const plain=()=>{try{new Notification("OzVault",options)}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
-  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("OzVault",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
+  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("OzVault",options):plain()).catch(plain)}
 function runePixelsUrl(name){return "https://runepixels.com/players/"+encodeURIComponent(String(name).trim().toLowerCase())+"/skills"}
 function fillProf(){
   const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;
@@ -509,7 +532,7 @@ $("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();render()};
 $("bell").onclick=async()=>{if(ROOT.notif){ROOT.notif=false}else{
   if(!("Notification" in window)){showNotice("This browser doesn’t support notifications.");return}
   let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();
-  if(p==="granted"){ROOT.notif=true;notify("Notifications on. You’ll be told when a list resets.")}else showNotice("Notifications are blocked. Allow them in your browser’s site settings.")}
+  if(p==="granted"){ROOT.notif=true;notify("Notifications on. While OzVault is open, you’ll get reminders for unfinished lists in the final two hours and a notification at reset.")}else showNotice("Notifications are blocked. Allow them in your browser’s site settings.")}
   save();fillProf()};
 
 // ---- Install to home screen and offline use ----
