@@ -41,7 +41,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .a .ico{display:block}
 li.hid .hd{color:var(--accent)}
 .ed{display:none}
-section.section-edit .ed{display:inline-block}
+body.edit .ed{display:inline-block}
 .info{display:none;color:var(--muted);cursor:pointer;font-size:12px;margin-left:6px;user-select:none}
 .info:hover{color:var(--accent)}
 .h2c{cursor:pointer;user-select:none}
@@ -65,7 +65,7 @@ body.compact .info{display:inline}
 body.compact .row{margin-top:6px}
 body.compact .row button{padding:3px 9px;font-size:13px}
 body.compact .add{display:none}
-body.compact section.section-edit .add{display:flex}
+body.compact.edit .add{display:flex}
 body.compact .n{display:flex;flex-wrap:wrap;align-items:baseline}
 body.compact .n .note{flex-basis:100%}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -107,8 +107,8 @@ li.skp{opacity:.6}
 li.skp .n>b{color:var(--muted)}
 li.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .sc{display:none;accent-color:var(--accent)}
-section.section-edit .sc{display:inline-block}
-section.section-edit .dc{display:none}
+body.edit .sc{display:inline-block}
+body.edit .dc{display:none}
 #bulk{display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:19;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:94%}
 body.hasSel #bulk{display:flex}
 body.hasSel main{padding-bottom:110px}
@@ -180,7 +180,7 @@ section{position:relative}
 .subtoggle{display:inline;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:normal}.subtoggle:hover .subname{color:var(--accent)}.subcount{font-size:11px;color:var(--accent);white-space:nowrap;margin-left:3px}.subchevron{font-size:11px;color:var(--muted)}li.done .subname{text-decoration:line-through;color:var(--muted)}li.done .subcount{color:var(--ok)}li.done .n>b:has(.subtoggle){text-decoration:none}.subparentlink{margin-left:4px;color:var(--muted);text-decoration:none}.subpanel{flex-basis:100%;width:100%;border-left:1px solid var(--line);padding:0 0 0 9px;margin:3px 0 2px}.subpanel[hidden],#subFields[hidden]{display:none}.subitem{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:3px 2px;font-size:13px;line-height:1.35;color:var(--text);cursor:pointer}.subitem:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.subitem[aria-pressed="true"]{color:var(--muted);text-decoration:line-through}.subitem small{display:block;color:var(--muted);font-size:11px}.subitem:disabled{cursor:default;opacity:.6}.subeditor{border-bottom:1px solid var(--line);padding:5px 0;margin:4px 0;display:grid;gap:4px}.subeditor .row{margin-top:0}.multioption{display:flex!important;align-items:center;gap:7px}dialog{max-height:90dvh;overflow:auto}@media(pointer:coarse){.subitem{padding:7px 2px}}
 
 /* Add entry is available in edit mode in either layout. */
-body .add{display:none}section.section-edit .add{display:flex}section.section-edit.col .add{display:none}
+body .add{display:none}body.edit .add{display:flex}body.edit section.col .add{display:none}
 
 /* Backup import actions */
 #imBox .import-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
@@ -213,7 +213,7 @@ section>.row{padding-top:3px}section>.row button{flex:1 1 auto}
 button[data-all]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))!important;background:color-mix(in srgb,var(--ok) 9%,var(--surface))!important}
 button[data-new],dialog button[type="submit"],#go,#dl,#tClose{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important;font-weight:750!important}
 button[data-new]:hover,dialog button[type="submit"]:hover,#go:hover,#dl:hover,#tClose:hover{filter:brightness(.94)}
-section.section-edit>.add{margin-top:9px}button[data-new]{width:100%;padding:8px 12px;min-height:36px!important}
+body.edit section>.add{margin-top:9px}button[data-new]{width:100%;padding:8px 12px;min-height:36px!important}
 #defs,#bDel{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))!important;background:color-mix(in srgb,var(--warn) 7%,var(--surface))!important}
 button.on:not(.a):not(.swb){color:var(--accent);border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important}
 dialog{padding:22px;border-radius:17px;box-shadow:0 24px 80px #0006;max-width:500px}dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
@@ -236,9 +236,9 @@ body.compact li:has(.subpanel)>.a{flex-shrink:0;padding-top:2px;padding-bottom:2
 
 /* Hidden entries retain their status while editing. */
 .hidden-tag{display:none}
-section.section-edit li.hid{opacity:1}
-section.section-edit li.hid>.n{opacity:.65}
-section.section-edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
+body.edit li.hid{opacity:1}
+body.edit li.hid>.n{opacity:.65}
+body.edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
 
 /* Accent swatches are colour samples, not standard dialog buttons. */
 #dlgT #acRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px}
@@ -337,7 +337,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch{width:100%;flex:auto}
 #hdr #edit.on{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
 #manageStatus{max-width:1410px;margin:14px 20px 0;padding:9px 12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,var(--card));color:var(--accent);font-size:13px;font-weight:600}
 #manageStatus[hidden]{display:none}
-body #app section.section-edit{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+body.edit #app section{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 @media(max-width:640px){#manageStatus{margin:10px 10px 0}#hdr #edit{font-size:12px;gap:4px}#hdr #edit svg{width:15px;height:15px}}
 
 /* Sidebar creator credit */
@@ -457,11 +457,11 @@ body.compact #app li>.n{padding-top:3px;min-width:0}
 #app .section-actions button{width:100%;text-align:left;padding:7px 9px;font-size:12px;border:0!important;background:transparent!important;color:var(--text);font-weight:500}
 #app .section-actions button:hover{background:var(--surface)!important}
 #app .section-actions button:disabled{opacity:.4}
-#app .section-actions .ed{display:none}body #app section.section-edit .section-actions .ed{display:block}
-body #app section.section-edit{border-color:var(--line)}
+#app .section-actions .ed{display:none}body.edit #app .section-actions .ed{display:block}
+body.edit #app section{border-color:var(--line)}
 #manageStatus{border:0;border-radius:6px;font-weight:500}
-body #app section.section-edit button[data-new]{background:transparent!important;border:1px dashed var(--line)!important;color:var(--accent)!important;font-weight:500}
-body #app section.section-edit button[data-new]:hover{border-color:var(--accent)!important}
+body.edit #app button[data-new]{background:transparent!important;border:1px dashed var(--line)!important;color:var(--accent)!important;font-weight:500}
+body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #app .ph{visibility:hidden!important}
 #app li.done .n>b{font-weight:500}
 @media(min-width:701px) and (prefers-reduced-motion:no-preference){#tb.sidebar{transition:width .18s ease,flex-basis .18s ease,padding .18s ease}}
@@ -519,18 +519,3 @@ body #app section.section-edit button[data-new]:hover{border-color:var(--accent)
 .personal-page{max-width:850px;margin:auto;padding:20px;min-width:0}.personal-page section{display:grid;gap:12px}.personal-page textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;min-width:0}.personal-page textarea{width:100%;resize:vertical;min-height:220px}.personal-muted{color:var(--muted);font-size:12px}@media(max-width:700px){.personal-page{padding:14px}}
 
 .note-toolbar{display:flex;flex-wrap:wrap;gap:5px}.note-toolbar button{min-width:34px}#vaultNotes{min-height:280px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);overflow-wrap:anywhere;outline:none}#vaultNotes:focus{border-color:var(--accent)}#vaultNotes:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}#vaultNotes a{color:var(--accent);cursor:pointer;text-decoration:underline}#vaultNotes [data-note-check]{cursor:pointer;color:var(--accent);font-size:1.2em}#vaultNotes ul,#vaultNotes ol{padding-left:25px;list-style:revert}#vaultNotes li{list-style:revert}.link-wrap{min-width:0}.link-controls{display:flex;justify-content:flex-end;gap:4px;padding:4px 0}.link-controls button{font-size:12px;padding:3px 7px}.quick-head{flex-wrap:wrap}#linkCount{margin-left:auto}#linkDialog form{display:grid;gap:12px}#linkDialog label{display:grid;gap:5px}#linkDialog input{width:100%;min-width:0}#quickActions{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:grid;justify-items:end;gap:8px}#actionToggle{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:22px;box-shadow:0 4px 14px #0004}#actionMenu{display:grid;gap:5px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004}#actionMenu[hidden]{display:none}#actionMenu button{text-align:left}body.nav-mobile.nav-expanded #quickActions{display:none}#workspace{padding-bottom:72px}
-/* Device-local interface preferences */
-#interfaceDialog{width:min(94vw,480px);max-height:85dvh;overflow:auto}
-#interfaceFields{display:grid;gap:0;margin:12px 0}
-.interface-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
-.interface-row span{display:grid;gap:3px}.interface-row small{color:var(--muted);font-size:12px}.interface-row input[type=checkbox]{appearance:auto;width:20px;height:20px;flex:none;accent-color:var(--accent)}
-body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-body.no-countdowns .reset-countdown{display:none!important}
-#quickActions[hidden]{display:none!important}
-body:not(.compact) #app{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;padding:20px}
-body:not(.compact) #app li:not(.empty-state){padding:12px 5px;gap:10px}
-body:not(.compact) #app>section{padding:20px}
-@media(max-width:700px){body:not(.compact) #app{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}body:not(.compact) #app>section{padding:14px}}
-
-#searchStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 20px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
-#app .task-more{font-size:20px;line-height:1;min-width:28px;color:var(--muted)} #app .section-done{color:var(--accent);font-size:12px} #taskActionButtons{display:grid;gap:6px;margin:12px 0} #taskActionButtons button{text-align:left;padding:9px 12px} #taskActions{max-width:min(340px,90vw)} #paletteOpen{min-width:36px} #app section.section-edit{outline:1px solid var(--accent)}
