@@ -54,7 +54,8 @@ const CYCLES = {
   monthly:{title:"Monthlies",unit:"month",last(n){return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),1)}, next(l){const d=new Date(l);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)},prev(l){const d=new Date(l);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1)}}
 };
 
-const SHOP_SUBS={
+const DEFAULT_SUBS={
+"God Statues":[["Taverley"],["Falador"],["Canifis"],["Yanille"],["Prifddinas"]],
 "Broad Arrowheads":[["Taverley"],["Lumbridge"]],
 "Invention Shop Run":[["Slayer Equipment"],["Zaff’s Superior Spellcasting"],["Betty’s Magic Emporium"],["Lowe’s Archery Emporium"],["Martin Thwait’s Lost and Found"],["White Knight Master Armoury"],["Ali Morrisane"]],
 "Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares"]]};

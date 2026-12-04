@@ -24,7 +24,7 @@ const KEY="rschecklist-v2";
 let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,PM=null;const SEL=new Set();
 const rankOf=(k,t)=>ROOT.doneLast&&S.done[k][t.id]?1:0;
 const uid=()=>Math.random().toString(36).slice(2,9);
-function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||""}))}
+function defaultSubs(name){return (DEFAULT_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||""}))}
 function subs(t){return Array.isArray(t.subs)?t.subs:[]}
 function subCount(t,d){return subs(t).filter(s=>d[s.id]).length}
 function setParent(t,d,on){for(const s of subs(t)){if(on)d[s.id]=true;else delete d[s.id]}if(on){d[t.id]=true;if(subs(t).length)t.subOpen=false}else delete d[t.id]}
@@ -58,6 +58,14 @@ function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{}
   if(!S.waterFiltrationMigrated){
     migrateTask("weekly","monthly","water filtration");
     S.waterFiltrationMigrated=true;
+  }
+  for(const task of S.tasks.monthly){
+    if(task.name!=="God Statues"||task.godStatuesMigrated)continue;
+    const existing=subs(task);
+    const names=new Set(existing.map(sub=>sub.name.trim().toLowerCase()));
+    task.subs=existing.concat(defaultSubs(task.name).filter(sub=>!names.has(sub.name.toLowerCase())));
+    task.godStatuesMigrated=true;
+    if(S.done.monthly[task.id])setParent(task,S.done.monthly,true);
   }
   for(const tasks of Object.values(S.tasks))for(const task of tasks){
     if(task.name!=="Invention Shop Run")continue;
