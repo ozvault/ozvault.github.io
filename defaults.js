@@ -4,7 +4,6 @@ const DEFAULTS = {
     {name:"Nemi Forest", url:"https://www.reddit.com/r/NemiForest/new/"},
     {name:"Sinkholes"},
     {name:"Runesphere"},
-    {name:"Crystal Tree Blossom"},
     {name:"Invention Machine"},
     {name:"Archaeology Research"},
     {name:"Goebie Bands"},
@@ -28,21 +27,22 @@ const DEFAULTS = {
     {name:"Herby Werby"},
     {name:"Penguin Hide and Seek", url:"https://world60pengs.com/"},
     {name:"Agoroth"},
-    {name:"Water Filtration"},
     {name:"Miscellania"},
     {name:"Fort BXP", wiki:""},
     {name:"Soul Supplies"},
     {name:"Broad Arrowheads"},
     {name:"Rune Shop Run"},
     {name:"Circus"},
-    {name:"Advance Time"}
+    {name:"Advance Time"},
+    {name:"Dream Of Iaia"},
+    {name:"Crystal Tree Blossom"}
   ],
   monthly: [
     {name:"Giant Oyster"},
     {name:"God Statues"},
     {name:"Troll Invasion"},
     {name:"Effigy Incubator"},
-    {name:"Dream Of Iaia"}
+    {name:"Water Filtration"}
   ]
 };
 // Reset times are UTC. Weekly resets Wednesday 00:00 UTC, monthly on the 1st.
