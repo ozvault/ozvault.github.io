@@ -21,7 +21,7 @@ function readable(hex,light){let c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
 const mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
 const KEY="rschecklist-v2";
 
-let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,REM=0,PM=null;const SEL=new Set();
+let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,PM=null;const SEL=new Set();
 const rankOf=(k,t)=>ROOT.doneLast&&S.done[k][t.id]?1:0;
 const uid=()=>Math.random().toString(36).slice(2,9);
 function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||""}))}
@@ -157,7 +157,7 @@ function render(){
   if(locked&&document.body.classList.contains("edit")){$("edit").onclick();return}
   document.body.classList.add("compact");
   syncQuickActions();
-  syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;REM=0;
+  syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;
   document.body.classList.toggle("searching",!!Q);
   const editMode=document.body.classList.contains("edit");
   const app=$("app"),manageStatus=$("manageStatus"),vacationBanner=$("vacationBanner");
@@ -181,15 +181,15 @@ function render(){
   for(const k in CYCLES){
     const sec=document.createElement("section");
     const all=S.tasks[k],done=S.done[k],vis=all.filter(t=>!t.hidden&&!t.skipped);
-    const hn=all.filter(t=>t.hidden).length,skn=all.filter(t=>t.skipped&&!t.hidden).length,shown=[],show=!!S.showHidden[k];
-    const cnt=vis.filter(t=>done[t.id]).length,complete=vis.length>0&&cnt===vis.length;REM+=vis.length-cnt;
+    const hn=all.filter(t=>t.hidden).length,shown=[],show=!!S.showHidden[k];
+    const cnt=vis.filter(t=>done[t.id]).length,complete=vis.length>0&&cnt===vis.length;
     if(syncStreak(k,vis))save();
     sec.dataset.k=k;sec.dataset.left=vis.length-cnt;
     // Reopen sections collapsed automatically by older versions; preserve manual collapse.
     if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;save()}
     const stk=curStreak(k),sb=S.streak[k]?S.streak[k].best:0;
     const shopRuns=all.filter(t=>subs(t).length),allShopRunsOpen=shopRuns.length>0&&shopRuns.every(t=>t.subOpen);
-    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong>${complete?`<span class="section-complete">${ICO('<path d="m5 12 4 4L19 6"/>')}All done</span>`:`${cnt}/${vis.length}`}</strong></div><details class="section-menu"><summary title="Section actions" aria-label="Section actions">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button><button class="ed" data-sel>Select all</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div></details></div>
+    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${cnt} of ${vis.length} entries complete">${complete?ICO('<path d="m5 12 4 4L19 6"/>'):""}${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="Section actions" aria-label="Section actions">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button><button class="ed" data-sel>Select all</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div></details></div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" ${ROOT.showResetCountdowns===false?"hidden":""} title="${esc('Resets '+resetLabel(k))}"><span>Resets in <span class="timer" data-k="${k}"></span></span></div><ul></ul>
       <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
     const streakDetails=()=>{const unit=CYCLES[k].unit;$("streakTitle").textContent=CYCLES[k].title+" streak";$("streakCurrent").textContent=stk+" "+unit+(stk===1?"":"s");$("streakBest").textContent=sb+" "+unit+(sb===1?"":"s");$("dlgStreak").showModal()};
@@ -236,7 +236,32 @@ function render(){
           row.onclick=()=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(done[sub.id])delete done[sub.id];else done[sub.id]=true;if(subCount(t,done)===subs(t).length){done[t.id]=true;t.subOpen=false}else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render();if(row.isConnected===false){const next=document.querySelector(`[data-sub-id="${CSS.escape(sub.id)}"]`);if(next&&!next.closest("[hidden]"))next.focus({preventScroll:true})}};row.dataset.subId=sub.id;panel.appendChild(row)}
         li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
       }if(Q){for(const node of li.querySelectorAll(".n b:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note")){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);for(const text of texts){const raw=text.nodeValue,lower=raw.toLowerCase();let pos=0,at;const frag=document.createDocumentFragment();while((at=lower.indexOf(Q,pos))!==-1){frag.append(raw.slice(pos,at));const mark=document.createElement("mark");mark.textContent=raw.slice(at,at+Q.length);frag.append(mark);pos=at+Q.length}if(pos){frag.append(raw.slice(pos));text.replaceWith(frag)}}}}ul.appendChild(li)});
-    if(!shown.length){const empty=document.createElement("li");empty.className="empty-state";empty.textContent=Q?"No matching entries":all.length?"No entries in this view":"No entries yet. Use Manage entries to add one.";if(!Q&&!editMode&&ROOT.hideDone&&complete){empty.classList.add("all-complete");empty.textContent="✓ All "+CYCLES[k].unit+"ly activities completed";if(k==="daily")empty.textContent="✓ All daily activities completed";if(k==="monthly")empty.textContent="✓ All monthly activities completed";if(k==="weekly")empty.textContent="✓ All weekly activities completed"}ul.appendChild(empty)}
+    if(!shown.length&&!Q){
+      const empty=document.createElement("li");
+      empty.className="empty-state";
+      const message=document.createElement("span"),action=document.createElement("button");
+      action.type="button";
+      if(!all.length){
+        message.textContent="No entries yet";
+        action.textContent="Add entry";
+        action.onclick=()=>sec.querySelector("[data-new]").click();
+      }else if(!editMode&&ROOT.hideDone&&vis.length){
+        message.textContent="No entries match your filters";
+        action.textContent="Clear Filters";
+        action.dataset.viewAction="";
+        action.onclick=()=>$("searchReset").click();
+      }else if(hn&&!show){
+        message.textContent="All entries are hidden";
+        action.textContent="Show hidden entries";
+        action.dataset.viewAction="";
+        action.onclick=()=>{S.showHidden[k]=true;save();render()};
+      }else{
+        message.textContent="No entries in this view";
+        action.hidden=true;
+      }
+      empty.append(message,action);
+      ul.appendChild(empty);
+    }
     sec.querySelector("[data-all]").onclick=()=>{if(!vis.length)return;const wasFull=vis.every(t=>done[t.id]);snap(CYCLES[k].title+(wasFull?" unmarked":" marked complete"));vis.forEach(t=>setParent(t,done,!wasFull));if(!wasFull){POP=k}save();render()};
     const sh=sec.querySelector("[data-sh]");if(sh)sh.onclick=()=>{S.showHidden[k]=!show;save();render()};
     const selectAll=sec.querySelector("[data-sel]");
@@ -256,10 +281,10 @@ function render(){
     if(ROOT.hideDone)filters.push("Completed entries hidden");
   }
   $("searchStatus").hidden=!filters.length||quickOpen||!!personalView;
-  const resultCount=matches===0?"No matching entries":matches===1?"1 entry":`${matches} entries`;
+  const resultCount=matches===0?"No entries match your filters":matches===1?"1 entry":`${matches} entries`;
   $("searchLabel").textContent=filters.length?[resultCount,...filters].join(" · "):"";
   if(locked){
-    app.querySelectorAll("button:not(#vacationManage),input").forEach(control=>{control.disabled=true});
+    app.querySelectorAll("button:not(#vacationManage,[data-view-action]),input").forEach(control=>{control.disabled=true});
     app.querySelectorAll("a,summary,.info").forEach(control=>{control.inert=true});
   }
   POP=null;TICK=null;

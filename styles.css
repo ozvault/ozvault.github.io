@@ -343,7 +343,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 #vmenu{color:var(--text)}
 #vmenu .opt:has(input:checked){color:var(--accent)}
 #vmenu .opt:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
-@media(max-width:640px){#trackerToolbar #vbtn:not([hidden]),#searchReset{padding:5px 7px;font-size:12px}#trackerToolbar #vbtn:not([hidden]){gap:4px}#trackerToolbar #vbtn svg{width:15px;height:15px}}
+@media(max-width:640px){#trackerToolbar #vbtn svg{width:15px;height:15px}}
 
 /* Character switcher: full-width identity, separate lightweight actions. */
 #tb.sidebar #runePixels[hidden]{display:none!important}
@@ -367,7 +367,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch{width:100%;flex:auto}
 #trackerToolbar #edit.on{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
 #manageStatus{grid-column:1/-1;min-width:0;padding:9px 12px;border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,var(--card));color:var(--accent);font-size:13px;font-weight:500}
 body.edit #app section{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
-@media(max-width:640px){#trackerToolbar #edit{font-size:12px;gap:4px}#trackerToolbar #edit svg{width:15px;height:15px}}
+@media(max-width:640px){#trackerToolbar #edit svg{width:15px;height:15px}}
 
 /* Sidebar creator credit */
 .sidebar-credit{margin-top:auto;padding:12px 4px 4px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5;flex-shrink:0}
@@ -375,7 +375,7 @@ body.edit #app section{border-color:color-mix(in srgb,var(--accent) 50%,var(--li
 body:not(.nav-expanded) .sidebar-credit{display:none}
 /* Professional dashboard refinements */
 .searchwrap{position:relative;flex:1;min-width:0;max-width:560px;display:flex}.searchwrap #q{width:100%;padding-right:34px!important}.searchwrap input::-webkit-search-cancel-button{display:none}#hdr #clearSearch{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:24px;padding:0 7px;background:transparent;border:0;color:var(--muted)}[hidden]{display:none!important}
-#app .head{align-items:center;gap:8px}#app .h2c{display:flex;align-items:center;gap:8px;text-align:left;padding:0;background:none;border:0;min-height:0;font-size:15px;flex:1;color:var(--text)}#app .h2c::before{display:none}#app .h2c::after{content:"⌄";color:var(--muted);margin-left:3px}#app section.col .h2c::after{content:"›"}.section-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);flex:none}.section-icon svg{width:18px;height:18px}.h2c small,.section-total small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:2px}.h2c .timer{font-size:11px;font-weight:700}.section-total{text-align:right;white-space:nowrap}.section-total strong{font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums}#app .sub{margin:7px 0;font-size:11px}#app .bar i{background:var(--accent)}#app section.full .bar i{background:var(--ok)}.empty-state{color:var(--muted);font-size:12px;padding:14px 4px!important;justify-content:center;border:0!important;cursor:default!important}.subcount{display:inline-block;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-variant-numeric:tabular-nums}.done .subcount{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.subitem::before{content:"○";margin-right:6px;color:var(--muted)}.subitem[aria-pressed=true]::before{content:"✓";color:var(--ok)}.subitem small{padding-left:15px}
+#app .head{align-items:center;gap:8px}#app .h2c{display:flex;align-items:center;gap:8px;text-align:left;padding:0;background:none;border:0;min-height:0;font-size:15px;flex:1;color:var(--text)}#app .h2c::before{display:none}.section-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);flex:none}.section-icon svg{width:18px;height:18px}.section-total{text-align:right;white-space:nowrap}.section-total strong{font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums}#app .sub{margin:7px 0;font-size:11px}#app .bar i{background:var(--accent)}#app section.full .bar i{background:var(--ok)}.empty-state{color:var(--muted);font-size:12px;padding:14px 4px!important;justify-content:center;border:0!important;cursor:default!important}.subcount{display:inline-block;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-variant-numeric:tabular-nums}.done .subcount{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.subitem::before{content:"○";margin-right:6px;color:var(--muted)}.subitem[aria-pressed=true]::before{content:"✓";color:var(--ok)}.subitem small{padding-left:15px}
 .account-card{border:1px solid var(--line);border-radius:9px;padding:5px;min-width:0}#cloudStatus{display:block;font-size:11px;padding:4px 6px}#cloudStatus::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:5px}#cloudStatus[data-state=ok]::before{background:var(--ok)}#cloudStatus[data-state=error]::before{background:var(--warn)}body:not(.nav-expanded) #cloudStatus{display:none!important}body:not(.nav-expanded) .account-card{padding:0;border:0}.sideicon svg{width:18px;height:18px;vertical-align:middle}#pStart{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px}#pStart label{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}#pStart legend{color:var(--muted);font-size:12px}#pSave{background:var(--accent);color:var(--bg)}#notice{position:fixed;bottom:20px;right:16px;max-width:min(360px,90vw);padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 8px 24px #0005;z-index:100;color:var(--text)}#hdr{position:sticky;top:0}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Compact character controls */
@@ -448,13 +448,11 @@ body.compact #app{width:100%;max-width:1450px;grid-template-columns:repeat(3,min
 #app .head{min-height:42px}
 #app .h2c{min-width:0}
 #app .h2c>span:nth-child(2){min-width:0}
-#app .h2c small{white-space:nowrap}
 #app .section-total{flex:none}
-#app .sub{min-height:2.6em;display:flex;align-items:center;overflow-wrap:anywhere}
+#app .sub{overflow-wrap:anywhere}
 #app .n{min-width:0;overflow-wrap:anywhere}
-#app>section:only-of-type{grid-column:1/-1;width:100%;max-width:680px;justify-self:center}
-#app>section:not([hidden]):not(:has(~section:not([hidden]))):not(section:not([hidden])~section){grid-column:1/-1;max-width:680px;justify-self:center}
-@container (max-width: 1020px){body.compact #app{grid-template-columns:minmax(0,1fr);max-width:760px;padding:14px 16px}#app .sub{min-height:0}}
+#app>section:not([hidden]):not(:has(~section:not([hidden]))):not(section:not([hidden])~section){grid-column:1/-1;max-width:680px;justify-self:start}
+@container (max-width: 1020px){body.compact #app{grid-template-columns:minmax(0,1fr);max-width:760px;padding:14px 16px}}
 @container (max-width: 480px){body.compact #app{padding:10px;gap:10px}#app>section{padding:12px}}
 @container (max-width: 1020px){#trackerToolbar,#searchStatus{max-width:760px;padding-inline:16px}}
 @container (max-width: 480px){#trackerToolbar,#searchStatus{padding-inline:10px}}
@@ -518,17 +516,15 @@ body.edit #app .entry-action-label{display:inline;font-size:12px}
 #app>section,dialog{border-radius:8px;box-shadow:none}
 #app .head{min-height:32px;gap:6px;margin-bottom:8px}
 #app .h2c{gap:6px;min-height:32px}
-#app .h2c::after{content:none}
-#app .h2c>span:nth-child(2){flex:1}
+
 #app .h2c::before{display:none}
 #app .h2c .section-title{display:flex;align-items:center;gap:6px;line-height:1.25;min-width:0}
 #app .h2c .section-chevron{display:flex;align-items:center;justify-content:center;flex:0 0 14px;width:14px;height:14px;color:var(--muted);line-height:0}
 #app .h2c .section-chevron svg{display:block;width:14px;height:14px;flex:none;transform:none}
 #app .h2c[aria-expanded="false"] .section-chevron svg{transform:rotate(-90deg)}
-#app .section-total strong{font-size:13px;color:var(--text);font-weight:600}
+#app .section-total strong{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text);font-weight:600}
 #app section.full .section-total strong{color:var(--ok)}
-#app .section-complete{display:inline-flex;align-items:center;gap:4px}
-#app .section-complete svg{width:14px;height:14px;flex:none}
+#app .section-total svg{width:14px;height:14px;flex:none}
 #app section.full{border-color:var(--line)}
 #app .sub{min-height:0;display:flex;justify-content:space-between;gap:6px;margin:6px 0 9px;font-size:11px}
 #app .bar{height:4px;margin:0}
@@ -552,17 +548,21 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #charSwitch .char-rail-icon{display:none}
 @media(min-width:701px){body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon{display:grid;place-items:center;width:22px;height:22px;color:var(--muted);flex:none}body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon svg{display:block;width:20px;height:20px}}
 
-/* Streaks share the reset line, including collapsed sections. */
 #app>section{container-type:inline-size}
 #app .sub{align-items:center;flex-wrap:wrap}
 
 /* Entry tools */
 #app .subcount{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-#app li.all-complete{color:var(--ok);text-align:center;justify-content:center;background:color-mix(in srgb,var(--ok) 8%,transparent);border-radius:6px;padding:12px 8px;font-size:12px}
 .streak-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.streak-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}.streak-grid strong{font-size:20px}.streak-grid>div:first-child strong{color:var(--accent)}
 
 /* Plain reset countdown, without a badge background. */
 #app .timer{background:none;padding:0;border-radius:0}
+#app section:not(.warn) .timer{color:inherit}
+@container (max-width: 250px){
+  #app .head{gap:4px}
+  #app .section-icon{width:24px;height:24px}
+  #app .section-icon svg{width:15px;height:15px}
+}
 
 /* Quick Links */
 #quickLinks{max-width:1100px;margin:0 auto;padding:20px;min-width:0}
@@ -652,7 +652,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 #searchStatus{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-block:8px;color:var(--muted)}
 #searchLabel{overflow-wrap:anywhere}
-#searchReset{white-space:nowrap}
 #dlgE input:not([type=checkbox]),#dlgE select,#dlgE textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit}
 /* Bookmark controls: use the same active theme tokens as the rest of OzVault. */
 #quickLinks #linkManage,#linkDialog button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;font-family:inherit}
@@ -664,7 +663,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #linkDialog .bm-buttons [type=submit]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important}
 #quickLinks #linkManage:hover,#linkDialog button:not(:disabled):hover,#vacationForm button:hover,#vacationManage:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #linkDialog .bm-buttons [data-delete]:hover{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
-#quickLinks #linkManage:focus-visible,#linkDialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #linkDialog button:disabled{opacity:.4;cursor:not-allowed}
 
 /* Floating quick actions: opaque theme surface, accent ring and contrasting glyph. */
@@ -680,7 +678,12 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 .note-toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--card)}
 
 /* Notes: consistent theme-aware controls and centered toolbar icons. */
-#notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:13px/1 var(--site-font);box-shadow:none;white-space:nowrap;cursor:pointer}
+#trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,
+#notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:0;padding:0 12px;border-radius:8px;font:13px/1 var(--site-font);white-space:nowrap}
+#notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button,#app .empty-state button{border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:none}
+#app .empty-state{flex-direction:column;align-items:center;gap:8px;text-align:center}
+#app .empty-state button:disabled{cursor:default}
+#app .empty-state button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 #notesPage #noteNew{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 #notesPage .note-actions{gap:6px;align-items:center}
 #notesPage #noteEditor .note-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0}
@@ -690,15 +693,18 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #notesPage .note-toolbar button[aria-pressed="true"],#notesPage #notePin.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #notesPage #noteDelete{color:var(--warn)}
 #notesPage #noteDelete:hover{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
-#notesPage button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(pointer:coarse){#notesPage .note-toolbar button{width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;flex-basis:44px}#notesPage #noteNew,#notesPage .note-actions button{height:44px;min-height:44px}}
+@media(max-width:640px),(pointer:coarse){
+  #trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,
+  #notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{min-height:44px}
+  #notesPage .note-toolbar button{width:44px;min-width:44px;max-width:44px;flex-basis:44px}
+}
 
 .notes-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:32px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.notes-empty svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.notes-empty strong{font-size:16px;color:var(--text)}.notes-empty span{font-size:13px}
 
 /* Notes heading and search controls. */
 #notesBoard .quick-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin-bottom:8px}#notesBoard .quick-head h2{margin:0;line-height:1.2}#notesBoard #noteNew{flex:0 0 auto}#notesBoard #notesOwner{margin:0}
 
-#notesBoard .notes-search-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;min-width:0}#notesBoard .notes-search-row #noteSearch{box-sizing:border-box;flex:1 1 380px;min-width:0;width:100%;max-width:380px;height:40px;margin:0}#notesBoard .notes-search-row #noteNew{flex:0 0 auto;margin:0}@media(pointer:coarse){#notesBoard .notes-search-row #noteSearch{height:44px}}
+#notesBoard .notes-search-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;min-width:0}#notesBoard .notes-search-row #noteSearch{box-sizing:border-box;flex:1 1 380px;min-width:0;width:100%;max-width:380px;height:40px;margin:0}#notesBoard .notes-search-row #noteNew{flex:0 0 auto;margin:0}@media(max-width:640px),(pointer:coarse){#notesBoard .notes-search-row #noteSearch{height:44px}}
 
 /* Notes count shares the title baseline; search and creation share a row. */
 #notesBoard .quick-head{align-items:baseline;justify-content:space-between;margin-bottom:16px}#notesBoard .quick-head #notesOwner{margin:0;white-space:nowrap;line-height:1.2}#notesBoard .notes-search-row{align-items:center}#notesBoard .notes-search-row #noteSearch{max-width:none;flex:1 1 0}
