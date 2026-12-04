@@ -190,8 +190,7 @@ function render(){
     const hn=all.filter(t=>t.hidden).length,shown=[],show=!!S.showHidden[k];
     const cnt=vis.filter(t=>done[t.id]).length,complete=vis.length>0&&cnt===vis.length;
     if(syncStreak(k,vis))save();
-    const remaining=vis.length-cnt;
-    sec.dataset.k=k;sec.dataset.left=remaining;
+    sec.dataset.k=k;sec.toggleAttribute("data-incomplete",cnt<vis.length);
     sec.classList.toggle("empty-section",!all.length);
     // Reopen sections collapsed automatically by older versions; preserve manual collapse.
     if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;save()}
@@ -200,7 +199,7 @@ function render(){
     const collapsed=!!S.collapsed[k]&&!Q;
     const sectionActions=k.charAt(0).toUpperCase()+k.slice(1)+" actions";
     const resetDetail=`Next reset: ${resetDateFormat.format(CYCLES[k].next(S.cycle[k]))}`;
-    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${cnt} of ${vis.length} entries complete">${complete?ICO('<path d="m5 12 4 4L19 6"/>'):""}${cnt}/${vis.length}</strong>${collapsed&&remaining?`<span class="section-remaining">${remaining} left</span>`:""}</div><details class="section-menu"><summary title="${sectionActions}" aria-label="${sectionActions}">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}<button class="ed" data-sel>Select all</button></div></details></div>
+    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${cnt} of ${vis.length} entries complete">${complete?ICO('<path d="m5 12 4 4L19 6"/>'):""}${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="${sectionActions}" aria-label="${sectionActions}">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}<button class="ed" data-sel>Select all</button></div></details></div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" ${ROOT.showResetCountdowns===false?"hidden":""}><span class="reset-time" tabindex="0" role="group" aria-describedby="reset-detail-${k}">Resets in <span class="timer" data-k="${k}"></span><span class="reset-detail" id="reset-detail-${k}" role="tooltip">${esc(resetDetail)}</span></span></div><ul></ul>
       <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
     const streakDetails=()=>{const unit=CYCLES[k].unit;$("streakTitle").textContent=CYCLES[k].title+" streak";$("streakCurrent").textContent=stk+" "+unit+(stk===1?"":"s");$("streakBest").textContent=sb+" "+unit+(sb===1?"":"s");$("dlgStreak").showModal()};
@@ -325,7 +324,7 @@ function tick(){
   document.querySelectorAll(".timer").forEach(el=>{const k=el.dataset.k,l=CYCLES[k].last(n),ms=CYCLES[k].next(l)-n.getTime();
     const countdown=fmt(ms);
     if(el.textContent!==countdown)el.textContent=countdown;
-    const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&+sc.dataset.left>0)})}
+    const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&sc.hasAttribute("data-incomplete"))})}
 
 const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];

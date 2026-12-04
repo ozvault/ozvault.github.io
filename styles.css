@@ -449,7 +449,7 @@ body.compact #app{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding
 #app .head{min-height:42px}
 #app .h2c{min-width:0}
 #app .h2c>span:nth-child(2){min-width:0}
-#app .section-total{display:flex;align-items:baseline;gap:6px;flex:none}
+#app .section-total{display:flex;align-items:baseline;flex:none}
 #app .sub{overflow-wrap:anywhere}
 #app .n{min-width:0;overflow-wrap:anywhere}
 #app>section:not([hidden]):not(:has(~section:not([hidden]))):not(section:not([hidden])~section){grid-column:1/-1;max-width:680px;justify-self:start}
@@ -548,7 +548,6 @@ body.edit #app .entry-action-label{display:inline;font-size:12px}
 #app .section-total strong{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text);font-weight:600}
 #app section.full .section-total strong{color:var(--ok)}
 #app .section-total svg{width:14px;height:14px;flex:none}
-.section-remaining{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .reset-time{position:relative;border-radius:3px}
 .reset-time:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .reset-detail{position:absolute;z-index:8;inset-block-start:calc(100% + 5px);inset-inline-start:0;width:max-content;max-width:min(240px,70vw);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px;visibility:hidden;pointer-events:none}
@@ -585,7 +584,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 @container (max-width: 250px){
   #app .head{gap:4px}
-  #app .section-total{flex-direction:column;align-items:flex-end;gap:2px}
   #app .section-icon{width:24px;height:24px}
   #app .section-icon svg{width:15px;height:15px}
 }
