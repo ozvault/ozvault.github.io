@@ -217,7 +217,7 @@ function render(){
       const inf=li.querySelector(".info");if(inf)inf.onclick=()=>li.classList.toggle("open");
       li.querySelector(".hd").onclick=()=>{t.hidden=!t.hidden;save();render()};
       li.querySelector(".en").onclick=()=>openEdit(k,t);
-      li.querySelector(".del").onclick=()=>{{SEL.delete(t.id);snap("Deleted “"+t.name+"”");S.tasks[k]=all.filter(a=>a.id!==t.id);clearTask(t,done);save();render()}};
+      li.querySelector(".del").onclick=()=>{{SEL.delete(t.id);snap("Entry deleted");S.tasks[k]=all.filter(a=>a.id!==t.id);clearTask(t,done);save();render()}};
       li.dataset.taskId=t.id;li.draggable=!locked;
       li.ondragstart=e=>{DRAG={k,id:t.id};li.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",t.id)}catch(_){}};
       li.ondragend=()=>{DRAG=null;document.querySelectorAll("#app .over,#app .dragging").forEach(x=>x.classList.remove("over","dragging"))};
@@ -270,14 +270,13 @@ function render(){
     sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
-    const inView=Q||editMode||sectionView==="all"||sectionView===k;
-    if(inView)matches+=shown.length;
-    sec.hidden=!inView||!!Q&&!shown.length;
+    matches+=shown.length;
+    sec.hidden=!!Q&&!shown.length;
     app.appendChild(sec)}
   const filters=[];
   if(Q)filters.push(`Search: “${$("q").value.trim()}”`);
   else if(!editMode){
-    if(viewKeys().some(k=>S.showHidden[k]))filters.push("Showing hidden entries");
+    if(Object.keys(CYCLES).some(k=>S.showHidden[k]))filters.push("Showing hidden entries");
     if(ROOT.hideDone)filters.push("Completed entries hidden");
   }
   $("searchStatus").hidden=!filters.length||quickOpen||!!personalView;
@@ -301,11 +300,11 @@ function tick(){
 
 const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];
-function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
+function drawSubs(){$("subError").textContent="";const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>{s[k]=inputs[j].value;if(k==="name")$("subError").textContent=""});row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
 $("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
 $("subAdd").onclick=()=>{draftSubs.push({id:uid(),name:""});drawSubs()};
 function openEdit(k,t,isNew=false){if(vacationActive())return;editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit entry";$("eDuplicate").hidden=adding;draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
-$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(vacationActive()||!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),note:(s.note||"").trim()})):[];if($("eMulti").checked&&!next.length){e.preventDefault();showNotice("Add at least one named subtask.");return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;delete editing.autoSub;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else{d[editing.id]=true;if(!wasDone)editing.subOpen=false}}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
+$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(vacationActive()||!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),note:(s.note||"").trim()})):[];if($("eMulti").checked&&!next.length){e.preventDefault();$("subError").textContent="Add at least one named subtask.";return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;delete editing.autoSub;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else{d[editing.id]=true;if(!wasDone)editing.subOpen=false}}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
 $("eDuplicate").onclick=()=>{if(!editing||adding)return;const copy={...editing,id:uid(),name:$("eN").value.trim()+" (copy)",url:$("eU").value,note:$("eT").value,wiki:$("eW").value,subs:$("eMulti").checked?draftSubs.map(s=>({...s,id:uid()})):[],subOpen:false};const target=$("eL").value;$("dlgE").close();openEdit(target,copy,true)};
 $("eC").onclick=()=>$("dlgE").close();
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN").reportValidity();return}$("eW").value=autoWiki(n);$("eW").dispatchEvent(new Event("input",{bubbles:true}));$("eW").focus()};
@@ -397,19 +396,21 @@ function syncImportInput(){
   $("go").disabled=!$("imp").value.trim();
   $("err").hidden=true;
 }
-function openIO(){ $("exBox").style.display=""; $("imBox").style.display="";
+function openIO(){$("backupStatus").textContent="";
   showExport(); $("imp").value=""; syncImportInput();
   $("dlg").showModal()}
 $("io").onclick=openIO;
 $("close").onclick=()=>$("dlg").close();
 $("imp").oninput=syncImportInput;
 $("copy").onclick=async()=>{
+  $("backupStatus").textContent="";
   $("copyStatus").textContent="";
   $("tok").select();
   let copied=false;
   try{await navigator.clipboard.writeText($("tok").value);copied=true}
   catch(_){try{copied=document.execCommand("copy")}catch(_){}}
-  $("copyStatus").textContent=copied?"Backup code copied.":"Couldn’t copy automatically. Copy the selected code manually.";
+  if(copied)$("backupStatus").textContent="Backup copied";
+  else $("copyStatus").textContent="Couldn’t copy automatically. Copy the selected code manually.";
 };
 // Accepts JSON or a code
 function parseImport(text){const t=text.replace(/^\uFEFF/,"").trim();
@@ -513,7 +514,7 @@ document.addEventListener("keydown",e=>{
   if(filtersOpen)$("vbtn").focus();
 });
 const mobileNav=matchMedia("(max-width: 700px)"), tabletNav=matchMedia("(max-width: 1100px)");
-let navPref=null, drawerOpen=false, sectionView="all", quickOpen=false, personalView="";
+let navPref=null, drawerOpen=false, quickOpen=false, personalView="";
 try{navPref=localStorage.getItem("rschecklist-sidebar")}catch(e){}
 
 function navExpanded(){return mobileNav.matches?drawerOpen:navPref===null?!tabletNav.matches:navPref==="open"}
@@ -526,7 +527,7 @@ addEventListener("resize",closeMenu);
 $("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","charSwitch"].includes(b.id))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!document.querySelector("dialog[open]")){closeDrawer();$("mnu").focus()}});
 document.querySelector("[data-view=all]").onclick=()=>{
-  quickOpen=false;personalView="";Q="";$("q").value="";sectionView="all";
+  quickOpen=false;personalView="";Q="";$("q").value="";
   render();
 };
 const PATCH_FEED="https://raw.githubusercontent.com/ozvault/ozvault.github.io/main/latest-patch-notes.json";
@@ -569,11 +570,10 @@ function syncQuick(){
   document.querySelector(".searchwrap").hidden=true;
 }
 $("quickNav").onclick=()=>{if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";personalView="";quickOpen=true;render()};
-function viewKeys(){return sectionView==="all"?Object.keys(CYCLES):[sectionView]}
-$("sideHidden").onchange=e=>{viewKeys().forEach(k=>S.showHidden[k]=e.target.checked);save();render()};
+$("sideHidden").onchange=e=>{Object.keys(CYCLES).forEach(k=>S.showHidden[k]=e.target.checked);save();render()};
 $("sideDone").onchange=e=>{ROOT.hideDone=e.target.checked;save();render()};
 function syncSidebar(){
-  const keys=viewKeys(),showHidden=keys.every(k=>S.showHidden[k]);
+  const keys=Object.keys(CYCLES),showHidden=keys.every(k=>S.showHidden[k]);
   $("sideHidden").checked=showHidden;
   $("sideDone").checked=!!ROOT.hideDone;
   $("sideHidden").disabled=!!Q;
@@ -604,17 +604,21 @@ function updateBulk(){
   const selected=selTasks(),hasSelection=selected.length>0;
   $("bcnt").textContent=selected.length+" selected";
   $("bulk").querySelectorAll("button, select").forEach(control=>{control.disabled=!hasSelection});
-  $("bulk").querySelector('[data-b="hidden"]').textContent=hasSelection&&selected.every(({t})=>t.hidden)?"Unhide":"Hide";
+  $("bHide").textContent=hasSelection&&selected.every(({t})=>t.hidden)?"Unhide":"Hide";
 }
-function bulkFlag(f){const L=selTasks();if(!L.length)return;const on=!L.every(x=>x.t[f]);
-  const w={pinned:["Pinned","Unpinned"],skipped:["Skipped","Unskipped"],hidden:["Hidden","Unhidden"]}[f][on?0:1];
-  snap(w+" "+L.length+" task"+(L.length>1?"s":""));L.forEach(x=>x.t[f]=on);if(f==="hidden"&&on)SEL.clear();save();render()}
-document.querySelectorAll("#bulk [data-b]").forEach(b=>b.onclick=()=>bulkFlag(b.dataset.b));
+$("bHide").onclick=()=>{
+  const selected=selTasks();if(!selected.length)return;
+  const hide=!selected.every(({t})=>t.hidden);
+  snap((hide?"Hidden ":"Unhidden ")+selected.length+(selected.length===1?" entry":" entries"));
+  selected.forEach(({t})=>{t.hidden=hide});
+  if(hide)SEL.clear();
+  save();render();
+};
 $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTasks().filter(x=>x.k!==tk);if(!tk||!L.length)return;
   snap("Moved "+L.length+" task"+(L.length>1?"s":"")+" to "+CYCLES[tk].title);
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);x.t.skipped=false;S.tasks[tk].push(x.t)});
   SEL.clear();save();render()};
-$("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap("Deleted "+L.length+" task"+(L.length>1?"s":""));
+$("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap(L.length===1?"Entry deleted":L.length+" entries deleted");
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});SEL.clear();save();render()};
 $("bClr").onclick=()=>{SEL.clear();render()};
 $("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();render()};
@@ -714,7 +718,7 @@ function syncQuickActions(){
   $("quickActions").hidden=!show;
   if(!show)actionClose();
 }
-$("actionToggle").onclick=()=>{const open=$("actionMenu").hidden;$("actionMenu").hidden=!open;$("actionToggle").setAttribute("aria-expanded",String(open))};document.addEventListener("click",e=>{if(!$("quickActions").contains(e.target))actionClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")actionClose()});$("actionMenu").onclick=e=>{const a=e.target.closest("[data-action]")?.dataset.action;if(!a)return;actionClose();if(a==="notes"){newNote()}else if(a==="links"){$("quickNav").click();closeDrawer()}else if(a==="add"){const k=sectionView==="all"?"daily":sectionView;document.querySelector('[data-view="all"]').click();openEdit(k,{id:uid(),name:"",hidden:false},true)}else{$("paletteOpen").click();if(a==="wiki"){$("palQuery").value="wiki ";$("palQuery").dispatchEvent(new Event("input"))}}};
+$("actionToggle").onclick=()=>{const open=$("actionMenu").hidden;$("actionMenu").hidden=!open;$("actionToggle").setAttribute("aria-expanded",String(open))};document.addEventListener("click",e=>{if(!$("quickActions").contains(e.target))actionClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")actionClose()});$("actionMenu").onclick=e=>{const a=e.target.closest("[data-action]")?.dataset.action;if(!a)return;actionClose();if(a==="notes"){newNote()}else if(a==="links"){$("quickNav").click();closeDrawer()}else if(a==="add"){document.querySelector('[data-view="all"]').click();openEdit("daily",{id:uid(),name:"",hidden:false},true)}else{$("paletteOpen").click();if(a==="wiki"){$("palQuery").value="wiki ";$("palQuery").dispatchEvent(new Event("input"))}}};
 load();buildSwatches();buildBtnOpts();applyTheme();checkResets();RS=[];fillProf();render();setInterval(tick,1000);
 
 // Dismiss modal dialogs only when a pointer gesture starts and ends outside.
@@ -738,10 +742,10 @@ window.rsConfirm=askConfirm;
  let items=[], active=0, previous=null, recent=[];
  try{recent=JSON.parse(localStorage.getItem("ozvault-palette-recent")||"[]");if(!Array.isArray(recent))recent=[]}catch(e){}
  if(/Mac|iPhone|iPad/.test(navigator.platform))$("paletteOpen").querySelector("kbd").textContent="⌘ K";
- const nav=k=>{Q="";$("q").value="";document.querySelector('[data-view="all"]').click();closeDrawer()};
- const jump=(k,t,sub)=>{nav(k);Q=t.name.toLowerCase();$("q").value=t.name;render();const row=[...document.querySelectorAll(`#app section[data-k="${k}"] li[data-task-id]`)].find(el=>el.dataset.taskId===String(t.id));if(row){row.scrollIntoView({block:"center"});const target=sub?[...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]:row.querySelector(".dc");if(target&&!target.disabled)target.focus({preventScroll:true});row.classList.add("pal-highlight");setTimeout(()=>row.classList.remove("pal-highlight"),1800)}};
+ const nav=()=>{document.querySelector('[data-view="all"]').click();closeDrawer()};
+ const jump=(k,t,sub)=>{nav();Q=t.name.toLowerCase();$("q").value=t.name;render();const row=[...document.querySelectorAll(`#app section[data-k="${k}"] li[data-task-id]`)].find(el=>el.dataset.taskId===String(t.id));if(row){row.scrollIntoView({block:"center"});const target=sub?[...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]:row.querySelector(".dc");if(target&&!target.disabled)target.focus({preventScroll:true});row.classList.add("pal-highlight");setTimeout(()=>row.classList.remove("pal-highlight"),1800)}};
  function commands(){const out=[];const add=(id,name,group,run,extra="",icon="›")=>out.push({id,name,group,run,extra,icon});
- for(const [k,n] of [["all","Tracker"]])add("nav:"+k,n,"Navigation",()=>nav(k),k+" checklist","▦");
+ add("nav:all","Tracker","Navigation",nav,"all checklist","▦");
  add("notes","Notes","My Vault",()=>{activeNote=null;openPersonal("notes")},"notes personal","✎");
  add("newnote","New note","Actions",newNote,"create quick note","+");
  for(const n of noteItems())add("note:"+n.id,n.title||"Untitled note","Notes",()=>showNote(n.id),noteText(n.html),"✎");
@@ -749,11 +753,11 @@ window.rsConfirm=askConfirm;
  add("links","Quick Links","Navigation",()=>{$("quickNav").click();closeDrawer()},"bookmarks websites","↗");
  for(const x of links()){const u=safeURL(x.url);if(u)add("link:"+x.id,x.name,"Quick Links",()=>window.open(u,"_blank","noopener,noreferrer"),u,"↗")}
  for(const k of Object.keys(CYCLES)){
- if(!vacationActive())add("new:"+k,"Add entry · "+CYCLES[k].title,"Actions",()=>{nav(k);openEdit(k,{id:uid(),name:"",hidden:false},true)},"new task create","+");
+ if(!vacationActive())add("new:"+k,"Add entry · "+CYCLES[k].title,"Actions",()=>{nav();openEdit(k,{id:uid(),name:"",hidden:false},true)},"new task create","+");
  for(const t of S.tasks[k]){const group=CYCLES[k].title+(S.done[k][t.id]?" · Completed":"")+(t.hidden?" · Hidden":"")+(t.skipped?" · Skipped":"");add("task:"+k+":"+t.id,t.name,group,()=>jump(k,t),t.note||"","☑");for(const sub of subs(t))add("sub:"+k+":"+t.id+":"+sub.id,sub.name,group+" · "+t.name,()=>jump(k,t,sub),sub.note||"","☑");}}
- for(const [id,p] of Object.entries(ROOT.profiles))add("char:"+id,p.name,"Switch character"+(id===ROOT.current?" · Current":""),()=>{nav("all");switchProf(id)},"profile account","◎");
+ for(const [id,p] of Object.entries(ROOT.profiles))add("char:"+id,p.name,"Switch character"+(id===ROOT.current?" · Current":""),()=>{nav();switchProf(id)},"profile account","◎");
  add("newchar","Add character","Actions",()=>openProf("new"),"profile","+");
- if(!vacationActive())add("manage","Manage entries","Actions",()=>{nav("all");if(!document.body.classList.contains("edit"))$("edit").click()},"edit tasks","✎");
+ if(!vacationActive())add("manage","Manage entries","Actions",()=>{nav();if(!document.body.classList.contains("edit"))$("edit").click()},"edit tasks","✎");
  add("vacation","Vacation mode","Navigation",()=>$("vacationNav").click(),"pause protect streak","▣");
  add("theme","Site settings","Settings",()=>$("theme").click(),"theme accent colour appearance celebrations quick actions reset countdowns streak summary task notes inline","⚙");
  for(const theme of ["dark","light","auto"])add("theme:"+theme,theme==="auto"?"Use system theme":"Use "+theme+" mode","Appearance",()=>{ROOT.theme=theme;save();applyTheme()},"theme","◐");
