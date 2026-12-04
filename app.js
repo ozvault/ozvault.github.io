@@ -341,23 +341,24 @@ function buildBtnOpts(){BTNS.forEach(([k,label,ico])=>{const l=document.createEl
   $("btnOpts").appendChild(l)})}
 function syncView(){const off=ROOT.btnOff||{};$("dlast").checked=!!ROOT.doneLast;
   BTNS.forEach(([k])=>{document.body.classList.toggle("no-"+k,!!off[k]);const i=document.querySelector(`[data-btn="${k}"]`);if(i)i.checked=!off[k]})}
-function showExport(){$("tok").value=JSON.stringify(ROOT,null,2);$("copy").textContent="Copy"}
+function encodeBackup(data){
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  let binary="";
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(binary)
+}
+function showExport(){$("tok").value=encodeBackup(ROOT);$("copy").textContent="Copy"}
 function openIO(){ $("exBox").style.display=""; $("imBox").style.display="";
-  showExport(); $("imp").value=""; $("file").value=""; $("err").style.display="none";
+  showExport(); $("imp").value=""; $("err").style.display="none";
   $("dlg").showModal()}
 $("io").onclick=openIO;
 $("close").onclick=()=>$("dlg").close();
 $("copy").onclick=async()=>{$("tok").select();try{await navigator.clipboard.writeText($("tok").value)}catch(e){if(!document.execCommand("copy"))return}$("copy").textContent="Copied ✓"};
-$("dl").onclick=()=>{const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([$("tok").value],{type:"application/json"}));
-  a.download="rs-checklist-"+new Date().toISOString().slice(0,10)+".json";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("pick").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("err").style.display="none";
-  try{$("imp").value=await f.text()}catch(_){$("err").style.display="block"}e.target.value=""};
 // Accepts JSON or a code
 function parseImport(text){const t=text.replace(/^\uFEFF/,"").trim();
-  return JSON.parse(t[0]==="{"?t:decodeURIComponent(escape(atob(t))))}
+  if(t[0]==="{")return JSON.parse(t);
+  const bytes=Uint8Array.from(atob(t),char=>char.charCodeAt(0));
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}
 // Checks imported lists and fills in anything a hand-edited file left out
 function cleanData(d){const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
   if(!obj(d)||!obj(d.tasks))throw 0;d.done=obj(d.done)?d.done:{};d.cycle=obj(d.cycle)?d.cycle:{};

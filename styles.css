@@ -215,8 +215,8 @@ body.compact .a{padding:4px;border-radius:6px}.a:hover{background:var(--surface)
 body.compact .row{margin-top:10px;gap:7px}body.compact .row button{padding:6px 10px;font-size:12px}
 section>.row{padding-top:3px}section>.row button{flex:1 1 auto}
 button[data-all]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))!important;background:color-mix(in srgb,var(--ok) 9%,var(--surface))!important}
-button[data-new],dialog button[type="submit"],#go,#dl,#dlgConfirm button[value="yes"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important}
-button[data-new]:hover,dialog button[type="submit"]:hover,#go:hover,#dl:hover,#dlgConfirm button[value="yes"]:hover{filter:brightness(.94)}
+button[data-new],dialog button[type="submit"],#dlgConfirm button[value="yes"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important}
+button[data-new]:hover,dialog button[type="submit"]:hover,#dlgConfirm button[value="yes"]:hover{filter:brightness(.94)}
 body.edit section>.add{margin-top:9px}button[data-new]{width:100%;padding:8px 12px;min-height:36px!important}
 #defs,#bDel{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))!important;background:color-mix(in srgb,var(--warn) 7%,var(--surface))!important}
 button.on:not(.a):not(.swb){color:var(--accent);border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important}
@@ -342,7 +342,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 #switchMenu .sw{display:block;width:100%}
 #hdr #vbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--text);background:var(--surface);border-color:var(--line)}
 #hdr #vbtn svg{width:17px;height:17px;flex:none}
-#hdr #vbtn:hover,#hdr #vbtn[aria-expanded=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+#hdr #vbtn:hover,#hdr #vbtn[aria-expanded=true],#dlg :is(#copy,#go,#close):hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 #hdr #vbtn.on{color:var(--accent)}
 #vmenu{color:var(--text)}
 #vmenu .opt:has(input:checked){color:var(--accent)}
