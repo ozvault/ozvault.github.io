@@ -153,9 +153,9 @@ function render(){
   syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;REM=0;
   document.body.classList.toggle("searching",!!Q);
   const editMode=document.body.classList.contains("edit");
-  $("manageStatus").hidden=!editMode;
-  const app=$("app"),vacationBanner=$("vacationBanner");
-  app.replaceChildren(vacationBanner);
+  const app=$("app"),manageStatus=$("manageStatus"),vacationBanner=$("vacationBanner");
+  manageStatus.hidden=!editMode;
+  app.replaceChildren(manageStatus,vacationBanner);
   app.classList.toggle("vacation-locked",locked);
   vacationBanner.hidden=!locked;
   $("edit").disabled=locked;
@@ -522,8 +522,8 @@ async function refreshPatchLink(){
 }
 function syncQuick(){
   $("quickLinks").hidden=!quickOpen;$("app").hidden=quickOpen||!!personalView;
-  $("vbtn").hidden=$("app").hidden;
-  if($("vbtn").hidden&&!$("vmenu").hidden)closeMenu();
+  $("trackerToolbar").hidden=$("app").hidden;
+  if($("app").hidden&&!$("vmenu").hidden)closeMenu();
   if(quickOpen)refreshPatchLink();
   const vacationOpen=personalView==="vacation";
   $("vacationPage").hidden=!vacationOpen;
@@ -533,7 +533,7 @@ function syncQuick(){
   syncPersonal();
   drawLinks();
   $("quickNav").classList.toggle("on",quickOpen);$("quickNav").setAttribute("aria-pressed",String(quickOpen));
-  document.querySelector(".searchwrap").hidden=true;$("edit").hidden=quickOpen||!!personalView;
+  document.querySelector(".searchwrap").hidden=true;
 }
 $("quickNav").onclick=()=>{if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";personalView="";quickOpen=true;render()};
 function viewKeys(){return sectionView==="all"?Object.keys(CYCLES):[sectionView]}
@@ -722,8 +722,67 @@ window.rsConfirm=askConfirm;
  add("backup","Backup & Restore","Settings",()=>$("io").click(),"export import settings","↕");
  return out;}
  function score(c,q){const name=c.name.toLowerCase(),hay=(name+" "+c.group+" "+c.extra).toLowerCase();if(!q)return 0;if(name===q)return 100;if(name.startsWith(q))return 80;if(name.includes(q))return 65;if(q.split(/\s+/).every(w=>hay.includes(w)))return 45;if(q.length<3)return -1;let i=0;for(const ch of name)if(ch===q[i])i++;return i===q.length?10:-1;}
- function draw(){const raw=input.value.trim(),q=raw.toLowerCase();const all=commands();items=q?all.map(c=>({c,s:score(c,q)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).map(x=>x.c):[...recent.map(id=>all.find(c=>c.id===id)).filter(Boolean),...all.filter(c=>!recent.includes(c.id))];if(/^wiki\s+\S/i.test(raw)){const term=raw.replace(/^wiki\s+/i,"");items.unshift({id:"wiki-search",name:"Search Wiki: "+term,group:"RuneScape Wiki",icon:"↗",run:()=>window.open("https://runescape.wiki/w/Special:Search?search="+encodeURIComponent(term),"_blank","noopener,noreferrer")})}items=items.slice(0,60);active=0;results.replaceChildren();items.forEach((c,i)=>{const b=document.createElement("div");b.id="pal-option-"+i;b.className="pal-option";b.setAttribute("role","option");const icon=document.createElement("span"),copy=document.createElement("span"),name=document.createElement("strong"),group=document.createElement("small");icon.className="pal-icon";icon.textContent=c.icon;name.textContent=c.name;group.textContent=c.group;copy.append(name,group);b.append(icon,copy);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>run(i);results.append(b)});if(!items.length){const p=document.createElement("p");p.textContent="No matching commands";results.append(p)}$("palCount").textContent=items.length+" results";select(0);}
- function select(i){if(!items.length){input.removeAttribute("aria-activedescendant");return}active=(i+items.length)%items.length;[...results.children].forEach((b,j)=>b.setAttribute("aria-selected",String(j===active)));input.setAttribute("aria-activedescendant","pal-option-"+active);results.children[active].scrollIntoView({block:"nearest"});}
+ function draw(){const raw=input.value.trim(),q=raw.toLowerCase();const all=commands();items=q?all.map(c=>({c,s:score(c,q)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).map(x=>x.c):[...recent.map(id=>all.find(c=>c.id===id)).filter(Boolean),...all.filter(c=>!recent.includes(c.id))];if(/^wiki\s+\S/i.test(raw)){const term=raw.replace(/^wiki\s+/i,"");items.unshift({id:"wiki-search",name:"Search Wiki: "+term,group:"RuneScape Wiki",icon:"↗",run:()=>window.open("https://runescape.wiki/w/Special:Search?search="+encodeURIComponent(term),"_blank","noopener,noreferrer")})}drawResults(items.slice(0,60));}
+ const resultCategories={task:"Entries",sub:"Entries",nav:"Pages",notes:"Pages",links:"Pages",vacation:"Pages",note:"Notes",link:"Quick Links",char:"Characters",theme:"Settings",backup:"Settings","wiki-search":"RuneScape Wiki"};
+ function drawResults(matches){
+   const groups=new Map();
+   for(const command of matches){
+     const label=resultCategories[command.id.split(":")[0]]||"Actions";
+     if(!groups.has(label))groups.set(label,[]);
+     groups.get(label).push(command);
+   }
+   items=[];
+   active=0;
+   results.replaceChildren();
+   for(const [label,commands] of groups){
+     let group=results;
+     if(groups.size>1){
+       group=document.createElement("div");
+       const heading=document.createElement("div");
+       heading.id="pal-group-"+items.length;
+       heading.className="pal-group-title";
+       heading.textContent=label;
+       group.className="pal-group";
+       group.setAttribute("role","group");
+       group.setAttribute("aria-labelledby",heading.id);
+       group.append(heading);
+       results.append(group);
+     }
+     for(const command of commands){
+       const index=items.push(command)-1;
+       const option=document.createElement("div");
+       option.id="pal-option-"+index;
+       option.className="pal-option";
+       option.setAttribute("role","option");
+       const icon=document.createElement("span"),copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
+       icon.className="pal-icon";
+       icon.setAttribute("aria-hidden","true");
+       icon.textContent=command.icon;
+       name.textContent=command.name;
+       detail.textContent=command.group;
+       copy.append(name,detail);
+       option.append(icon,copy);
+       option.onpointerdown=e=>{if(e.pointerType==="mouse")e.preventDefault()};
+       option.onclick=()=>run(index);
+       group.append(option);
+     }
+   }
+   if(!items.length){
+     const empty=document.createElement("p");
+     empty.textContent="No matching commands";
+     results.append(empty);
+   }
+   $("palCount").textContent=items.length+(items.length===1?" result":" results");
+   select(0);
+ }
+ function select(i){
+   if(!items.length){input.removeAttribute("aria-activedescendant");return}
+   active=(i+items.length)%items.length;
+   const options=results.querySelectorAll(".pal-option");
+   options.forEach((option,index)=>option.setAttribute("aria-selected",String(index===active)));
+   input.setAttribute("aria-activedescendant",options[active].id);
+   options[active].scrollIntoView({block:"nearest"});
+ }
  function run(i){const c=items[i];if(!c)return;recent=[c.id,...recent.filter(id=>id!==c.id)].slice(0,8);try{localStorage.setItem("ozvault-palette-recent",JSON.stringify(recent))}catch(e){}dlg.close();c.run()}
  function open(){if(dlg.open){dlg.close();return}if(document.querySelector("dialog[open]"))return;previous=document.activeElement;closeMenu();closeDrawer();input.value="";dlg.showModal();draw();input.focus()}
  $("paletteOpen").onclick=open;$("palClose").onclick=()=>dlg.close();input.oninput=draw;
