@@ -570,5 +570,10 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 .notes-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:32px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.notes-empty svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.notes-empty strong{font-size:16px;color:var(--text)}.notes-empty span{font-size:13px}
 
-/* Keep the Notes heading and primary action on one aligned row. */
+/* Notes heading and search controls. */
 #notesBoard .quick-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin-bottom:8px}#notesBoard .quick-head h2{margin:0;line-height:1.2}#notesBoard #noteNew{flex:0 0 auto}#notesBoard .notes-meta{margin-bottom:12px}#notesBoard #notesOwner{margin:0}
+
+#notesBoard .notes-search-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;min-width:0}#notesBoard .notes-search-row #noteSearch{box-sizing:border-box;flex:1 1 380px;min-width:0;width:100%;max-width:380px;height:40px;margin:0}#notesBoard .notes-search-row #noteNew{flex:0 0 auto;margin:0}@media(pointer:coarse){#notesBoard .notes-search-row #noteSearch{height:44px}}
+
+/* Notes count shares the title baseline; search and creation share a row. */
+#notesBoard .quick-head{align-items:baseline;justify-content:space-between;margin-bottom:16px}#notesBoard .quick-head #notesOwner{margin:0;white-space:nowrap;line-height:1.2}#notesBoard .notes-search-row{align-items:center}#notesBoard .notes-search-row #noteSearch{max-width:none;flex:1 1 0}
