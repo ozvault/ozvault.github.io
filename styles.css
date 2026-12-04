@@ -522,3 +522,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 
 /* Quick Links management */
 #linkAdd[hidden]{display:none!important}#linkManage[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}.link-wrap{display:flex;flex-direction:column}.link-wrap .quick-card{flex:1}#quickLinks .quick-head{gap:8px}
+
+/* Consistent link editor fields */
+#linkDialog{width:min(92vw,440px);padding:20px;box-sizing:border-box} #linkDialog form{gap:14px;min-width:0} #linkDialog label{margin:0;gap:6px;min-width:0} #linkDialog input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4} #linkDialog .row{justify-content:flex-end;margin-top:4px} #linkDialog .row button{padding:8px 14px} .link-controls button:disabled{opacity:.35;cursor:default} .link-controls{flex-wrap:wrap}
