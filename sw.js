@@ -1,5 +1,5 @@
 // Offline support. Online: loads the newest files. Offline or slow: uses the saved copy.
-const PREFIX="rschecklist-",CACHE=PREFIX+"v-ozvault-notes-empty-1";
+const PREFIX="rschecklist-",CACHE=PREFIX+"v-ozvault-notes-aligned-header-1";
 const FILES=["./","index.html","app.js","defaults.js","styles.css","cloud.js","config.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PREFIX)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});

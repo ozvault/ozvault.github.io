@@ -569,3 +569,6 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 @media(pointer:coarse){#notesPage .note-toolbar button{width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;flex-basis:44px}#notesPage #noteNew,#notesPage .note-actions button{height:44px;min-height:44px}}
 
 .notes-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:32px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.notes-empty svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.notes-empty strong{font-size:16px;color:var(--text)}.notes-empty span{font-size:13px}
+
+/* Keep the Notes heading and primary action on one aligned row. */
+#notesBoard .quick-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin-bottom:8px}#notesBoard .quick-head h2{margin:0;line-height:1.2}#notesBoard #noteNew{flex:0 0 auto}#notesBoard .notes-meta{margin-bottom:12px}#notesBoard #notesOwner{margin:0}
