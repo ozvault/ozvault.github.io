@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RS Checklist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RS Checklist">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="compact">
+<header id="hdr">
+  <button id="mnu" class="mnu" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="tb">☰</button>
+  <h1><img class="brand-icon" src="icon-192.png" alt=""> <span class="ttl">RS Checklist</span></h1>
+  <div class="tools"><div class="searchwrap"><input type="search" id="q" placeholder="Search tasks…" aria-label="Search tasks"><button id="clearSearch" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div><button id="edit" type="button" aria-pressed="false" title="Manage all checklist entries"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="manageIcon" d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg><span id="manageLabel">Manage entries</span></button></div>
+</header>
+<div id="layout">
+  <aside id="tb" class="sidebar" aria-label="Checklist controls">
+    <div class="sidegroup character-group"><div class="sideheading">Character</div>
+      <div class="character-row">
+        <button id="charSwitch" title="Switch character" aria-label="Switch character" aria-haspopup="true" aria-expanded="false"><span class="sidelabel" id="pname"></span><span class="char-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="sideicon char-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <button id="pbtn" title="Character options" aria-label="Character options" aria-haspopup="true" aria-expanded="false"><span class="sideicon" aria-hidden="true">⋯</span></button>
+      </div>
+      <button id="charName" hidden title="Set character name"><span class="sidelabel">Set character name</span></button>
+      <button id="charAdd" title="Add another character"><span class="sideicon">＋</span><span class="sidelabel">Add character</span></button>
+      <a hidden id="runePixels" class="side-link" target="_blank" rel="noopener noreferrer" title="Open character on RunePixels"><span class="sideicon" aria-hidden="true">↗</span><span class="sidelabel">RunePixels</span></a>
+    </div>
+    <div class="sidegroup"><div class="sideheading">View</div>
+      <button data-view="all" title="All entries"><span class="sideicon">▦</span><span class="sidelabel">All entries</span></button>
+      <button data-view="daily" title="Dailies"><span class="sideicon">☀</span><span class="sidelabel">Dailies</span></button>
+      <button data-view="weekly" title="Weeklies"><span class="sideicon">▤</span><span class="sidelabel">Weeklies</span></button>
+      <button data-view="monthly" title="Monthlies"><span class="sideicon">▣</span><span class="sidelabel">Monthlies</span></button>
+    </div>
+    <div class="sidegroup"><div class="sideheading">Filters</div>
+      <button id="sideHidden" title="Show hidden entries" aria-pressed="false"><span class="sideicon">◉</span><span class="sidelabel">Show hidden</span><span class="filter-switch" aria-hidden="true"></span></button>
+      <button id="sideDone" title="Hide completed entries" aria-pressed="false"><span class="sideicon">✓</span><span class="sidelabel">Hide completed</span><span class="filter-switch" aria-hidden="true"></span></button>
+      <button id="vbtn" title="More filters and row controls" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span><span class="sidelabel">More filters</span></button>
+    </div>
+    <div class="sidegroup sidebottom"><div class="sideheading">Settings</div>
+      <button id="bell" title="Reset notifications" aria-label="Reset notifications"><span class="sideicon">♧</span><span class="sidelabel">Notifications</span></button>
+      <button id="theme" title="Theme and accent colour"><span class="sideicon">◐</span><span class="sidelabel">Theme</span></button>
+      <button id="io" title="Backup & Restore"><span class="sideicon">↕</span><span class="sidelabel">Backup &amp; Restore</span></button>
+      <button id="inst" title="Add to Home Screen" hidden><span class="sideicon">＋</span><span class="sidelabel">Install app</span></button>
+      <div class="account-card" id="accountCard"><div class="cloud-row"><button id="cloudAuthBtn" title="Connect Discord" aria-label="Connect Discord"><span class="sideicon" aria-hidden="true">☁</span><span class="sidelabel" id="cloudAuthLabel">Connect Discord</span></button><button id="cloudMenuBtn" type="button" title="Discord account options" aria-label="Discord account options" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div><span id="cloudStatus" role="status">Local only</span><div id="cloudMenu" class="cmenu" hidden><button id="cloudSignOut" type="button">Sign out</button></div></div>
+    </div>
+    <div class="sidebar-credit">Made by <strong>Onoz</strong></div>
+  </aside>
+  <div id="sideBackdrop" hidden></div>
+  <div id="workspace"><div id="manageStatus" role="status" hidden>Editing all checklist sections</div><main id="app"></main></div>
+</div>
+
+<dialog id="dlgE"><form id="fE" method="dialog">
+  <b id="entryTitle">Edit task</b>
+  <label>Name</label><input type="text" id="eN" required>
+  <label>Link (optional)</label><input type="text" id="eU">
+  <label>Section (move entry)</label><select id="eL"><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
+  <label>Wiki link (leave blank for no wiki icon)</label><input type="text" id="eW" placeholder="https://runescape.wiki/w/…">
+  <div class="row"><button type="button" id="eWa">Use wiki search for this name</button></div>
+  <label>Notes (optional)</label><textarea id="eT"></textarea>
+  <label class="multioption"><input type="checkbox" id="eMulti"> Shop run / Multiple entries</label>
+  <div id="subFields" hidden><div id="subRows"></div><button type="button" id="subAdd">＋ Add subtask</button></div>
+  <div class="row"><button type="submit">Save</button><button type="button" id="eDuplicate">Duplicate entry</button><button type="button" id="eC">Cancel</button></div>
+</form></dialog>
+
+<dialog id="dlg">
+  <div id="exBox">
+    <b>Export backup</b>
+    <p>Save a copy of your checklist and progress as a JSON backup.</p>
+    <textarea id="tok" readonly aria-label="Exported data"></textarea>
+    <div class="row"><button id="copy">Copy</button><button id="dl">Download file</button></div>
+  </div>
+  <div id="imBox">
+    <b>Import backup</b>
+    <p>Paste your JSON backup or select a backup file. Importing will replace your current checklist and automatically sync it to your cloud account if connected.</p>
+    <textarea id="imp" aria-label="Data to import"></textarea>
+    <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+    <p id="err" style="color:#e57373;display:none">That doesn’t look right. Check your JSON backup or file and try again.</p>
+    <div class="row import-actions"><button type="button" id="pick">Choose file…</button><button id="go">Import</button><button id="defs">Reset to defaults</button></div>
+  </div>
+  <div class="row"><button id="close">Close</button></div>
+</dialog>
+
+<dialog id="dlgT">
+  <b>Theme</b>
+  <div class="row" id="thRow"><button data-th="dark">Dark</button><button data-th="light">Light</button><button data-th="auto">System</button></div>
+  <p style="margin:14px 0 4px"><b>Accent colour</b></p>
+  <div class="row" id="acRow"></div>
+  <div class="row"><button id="tClose">Done</button></div>
+</dialog>
+<dialog id="dlgP"><form id="fP" method="dialog">
+  <b id="pTitle">New character</b>
+  <p id="pHint"></p><label for="pN">Character name</label><input type="text" id="pN" required maxlength="40"><fieldset id="pStart"><legend>Starting checklist</legend><label><input type="radio" name="start" value="default" checked> Use default entries</label><label><input type="radio" name="start" value="copy"> Copy current character’s entries</label><label><input type="radio" name="start" value="empty"> Start with an empty checklist</label></fieldset>
+  <div class="row"><button type="button" id="pC">Cancel</button><button type="submit" id="pSave">Save</button></div>
+</form></dialog>
+<dialog id="dlgI">
+  <b>Add to Home Screen</b>
+  <p id="iText" style="white-space:pre-line"></p>
+  <div class="row"><button id="iClose">Close</button></div>
+</dialog>
+<div id="switchMenu" class="cmenu" hidden></div>
+<div id="pmenu" class="cmenu" hidden></div>
+<div id="vmenu" class="cmenu" role="group" aria-label="Filter and view options" hidden>
+  <div class="mh">Completed tasks</div>
+  <label class="opt"><input type="checkbox" id="dlast"> Move done to bottom</label>
+  <div class="mh sep">Show row buttons</div>
+  <div id="btnOpts"></div>
+  <div class="hint">Edit mode shows the remaining row controls.</div>
+</div>
+<div id="bulk" role="toolbar" aria-label="Bulk actions">
+  <span id="bcnt"></span>
+  <button data-b="hidden">Hide</button>
+  <select id="bmove" aria-label="Move selected tasks to another list"><option value="">Move to…</option><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
+  <button id="bDel" class="danger">Delete</button><button id="bClr">Clear</button>
+</div>
+<dialog id="dlgStreak"><form method="dialog"><b id="streakTitle">Streak details</b><div class="streak-grid"><div><small>Current streak</small><strong id="streakCurrent"></strong></div><div><small>Personal best</small><strong id="streakBest"></strong></div></div><p>Complete all visible required entries each reset cycle to maintain your streak.</p><div class="row"><button value="close">Close</button></div></form></dialog><dialog id="dlgConfirm"><form method="dialog"><b id="confirmTitle">Confirm action</b><p id="confirmText"></p><div class="row"><button value="cancel" autofocus>Cancel</button><button id="confirmYes" value="yes">Continue</button></div></form></dialog><div id="notice" role="status" aria-live="polite" hidden></div><div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script src="defaults.js"></script>
+<script src="app.js"></script>
+<script type="module" src="cloud.js"></script>
+
+</body>
+</html>
