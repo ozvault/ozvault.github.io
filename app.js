@@ -369,7 +369,7 @@ $("iClose").onclick=()=>$("dlgI").close();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 window.RSChecklist={
-  getRoot:()=>JSON.parse(JSON.stringify(ROOT)),
+  getRoot:()=>{links();return JSON.parse(JSON.stringify(ROOT))},
   setRoot:value=>{
     if(!value||!value.profiles||!value.current||!value.profiles[value.current])throw new Error("Invalid checklist data from cloud");
     ROOT=value;pick();applyTheme();checkResets();RS=[];save();fillProf();render();

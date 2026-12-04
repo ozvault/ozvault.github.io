@@ -7,6 +7,7 @@ const configured = SUPABASE_URL.includes("YOUR_PROJECT_REF") === false &&
   SUPABASE_PUBLISHABLE_KEY !== "YOUR_SUPABASE_PUBLISHABLE_KEY";
 let supabase = null, activeUser = null, saveTimer = null, loadedUser = null, syncing = false, syncReady = false;
 
+let remoteVersion = null, refreshing = false, revision = 0;
 let lastSync = null, retryTimer = null, pending = false, uploading = false;
 const ownerKey="rschecklist-v2.cloud-owner", dirtyKey="rschecklist-v2.cloud-dirty";
 const readKey=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
@@ -36,11 +37,12 @@ function showAccount(user) {
 
 async function uploadCurrent(userId) {
   const payload = localSnapshot();
+  const version = new Date().toISOString();
   const { error } = await supabase.from(TABLE).upsert({
-    user_id: userId, data: payload, updated_at: new Date().toISOString()
+    user_id: userId, data: payload, updated_at: version
   }, { onConflict: "user_id" });
   if (error) throw error;
-  if(activeUser?.id===userId)status("☁ Synced just now");
+  if(activeUser?.id===userId){remoteVersion=version;status("☁ Synced just now");}
 }
 
 async function loadOrMigrate(user) {
@@ -67,6 +69,7 @@ async function loadOrMigrate(user) {
     syncing = true;
     try { window.RSChecklist.setRoot(data.data); }
     finally { syncing = false; }
+    remoteVersion=data.updated_at;
     syncReady = true;
     writeKey(ownerKey,user.id);writeKey(dirtyKey,"");pending=false;
     status("☁ Cloud checklist loaded");
@@ -80,9 +83,28 @@ async function loadOrMigrate(user) {
   }
 }
 
+// Refresh the account snapshot when returning to this device, without replacing unsaved edits.
+function canRefresh(){return activeUser&&syncReady&&!pending&&!uploading&&!syncing&&navigator.onLine&&!document.hidden&&!document.querySelector("dialog[open]")&&!document.body.classList.contains("edit")&&!document.activeElement?.closest("input,textarea,[contenteditable]")&&readKey(dirtyKey)!==activeUser.id;}
+async function refreshCloud(){
+  if(refreshing||!canRefresh())return;
+  const id=activeUser.id, start=revision;refreshing=true;
+  try{
+    const {data,error}=await supabase.from(TABLE).select("data, updated_at").eq("user_id",id).maybeSingle();
+    if(error)throw error;
+    if(!data?.data||activeUser?.id!==id||revision!==start||!canRefresh()||data.updated_at===remoteVersion)return;
+    // Older server snapshots must not replace a just-uploaded local snapshot.
+    if(remoteVersion&&Date.parse(data.updated_at)<Date.parse(remoteVersion))return;
+    try{localStorage.setItem("rschecklist-v2.pre-cloud-backup",JSON.stringify(localSnapshot()))}catch(_){}
+    syncing=true;
+    try{window.RSChecklist.setRoot(data.data);remoteVersion=data.updated_at;}finally{syncing=false;}
+    status("Cloud changes loaded");
+  }catch(e){console.error(e);if(activeUser?.id===id)status("Sync refresh failed · local data safe");}
+  finally{refreshing=false;}
+}
+
 async function handleSession(session) {
   const user = session?.user || null;
-  if(activeUser?.id!==user?.id){clearTimeout(saveTimer);clearTimeout(retryTimer);retryTimer=null;syncReady=false;pending=false;}
+  if(activeUser?.id!==user?.id){clearTimeout(saveTimer);clearTimeout(retryTimer);retryTimer=null;syncReady=false;pending=false;remoteVersion=null;revision++;}
   showAccount(user);
   if (!user) { loadedUser = null; status("Local only · not signed in"); return; }
   if (loadedUser === user.id) return;
@@ -125,12 +147,16 @@ if (!configured) {
   });
   window.addEventListener("rschecklist:save", () => {
     if(syncing)return;
+    revision++;
     const owner=activeUser?.id||readKey(ownerKey);if(owner)writeKey(dirtyKey,owner);
     if (!activeUser || !syncReady) return;
     pending=true;clearTimeout(saveTimer);clearTimeout(retryTimer);retryTimer=null;
     status(navigator.onLine?"Saving changes…":"Offline · changes saved locally");
     saveTimer=setTimeout(flush,650);
   });
+  window.addEventListener("focus",refreshCloud);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCloud()});
+  setInterval(refreshCloud,30000);
   window.addEventListener("offline",()=>{if(activeUser)status("Offline · changes saved locally")});
-  window.addEventListener("online",()=>{if(!activeUser)return;clearTimeout(retryTimer);retryTimer=null;if(syncReady){if(pending)flush();else status("All changes synced")}else handleSession({user:activeUser})});
+  window.addEventListener("online",()=>{if(!activeUser)return;clearTimeout(retryTimer);retryTimer=null;if(syncReady){if(pending)flush();else refreshCloud()}else handleSession({user:activeUser})});
 }
