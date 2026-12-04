@@ -335,15 +335,15 @@ body:not(.nav-expanded) .character-row{flex-direction:column;width:100%}
 
 body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 #switchMenu .sw{display:block;width:100%}
-#trackerToolbar :is(#vbtn,#edit){color:var(--text);background:var(--surface);border-color:var(--line)}
+#trackerToolbar :is(#vbtn,#edit),#searchReset{color:var(--text);background:var(--surface);border-color:var(--line)}
 #trackerToolbar #vbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 #trackerToolbar #vbtn svg{width:17px;height:17px;flex:none}
-#trackerToolbar #vbtn:hover,#trackerToolbar #vbtn[aria-expanded=true],#dlg :is(#copy,#go,#close):hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+#trackerToolbar #vbtn:hover,#trackerToolbar #vbtn[aria-expanded=true],#searchReset:hover,#dlg :is(#copy,#go,#close):hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 #trackerToolbar #vbtn.on{color:var(--accent)}
 #vmenu{color:var(--text)}
 #vmenu .opt:has(input:checked){color:var(--accent)}
 #vmenu .opt:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
-@media(max-width:640px){#trackerToolbar #vbtn:not([hidden]){gap:4px;padding:5px 7px;font-size:12px}#trackerToolbar #vbtn svg{width:15px;height:15px}}
+@media(max-width:640px){#trackerToolbar #vbtn:not([hidden]),#searchReset{padding:5px 7px;font-size:12px}#trackerToolbar #vbtn:not([hidden]){gap:4px}#trackerToolbar #vbtn svg{width:15px;height:15px}}
 
 /* Character switcher: full-width identity, separate lightweight actions. */
 #tb.sidebar #runePixels[hidden]{display:none!important}
@@ -433,7 +433,6 @@ body.nav-expanded #tb.sidebar #charSwitch .char-chevron{grid-column:3;grid-row:1
 body:not(.nav-expanded) #tb.sidebar #cloudMenuBtn{display:none!important}
 body:not(.nav-expanded) #tb.sidebar #cloudAuthBtn{width:100%}
 #cloudMenu{min-width:140px}#cloudMenu #cloudSignOut{width:100%;justify-content:flex-start}
-#searchStatus{flex-wrap:wrap}
 #app li:not(.empty-state){transition:background-color .15s ease;border-radius:5px}
 @media(hover:hover){#app li:not(.empty-state):hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}}
 #app .a svg,.sideicon svg{width:18px;height:18px;vertical-align:middle}
@@ -443,7 +442,8 @@ dialog{box-sizing:border-box;width:min(500px,calc(100% - 24px));padding:clamp(16
 /* Stable checklist layout based on available workspace, not monitor width. */
 #workspace{container-type:inline-size}
 body.compact #app{width:100%;max-width:1450px;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 20px;align-items:start}
-#trackerToolbar{box-sizing:border-box;width:100%;max-width:1450px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#trackerToolbar,#searchStatus{box-sizing:border-box;width:100%;max-width:1450px;margin:0 auto;padding-inline:20px;align-items:center}
+#trackerToolbar{padding-top:14px;display:flex;flex-wrap:wrap;gap:8px}
 #app>section{min-width:0;width:100%}
 #app .head{min-height:42px}
 #app .h2c{min-width:0}
@@ -456,8 +456,8 @@ body.compact #app{width:100%;max-width:1450px;grid-template-columns:repeat(3,min
 #app>section:not([hidden]):not(:has(~section:not([hidden]))):not(section:not([hidden])~section){grid-column:1/-1;max-width:680px;justify-self:center}
 @container (max-width: 1020px){body.compact #app{grid-template-columns:minmax(0,1fr);max-width:760px;padding:14px 16px}#app .sub{min-height:0}}
 @container (max-width: 480px){body.compact #app{padding:10px;gap:10px}#app>section{padding:12px}}
-@container (max-width: 1020px){#trackerToolbar{max-width:760px;padding-inline:16px}}
-@container (max-width: 480px){#trackerToolbar{padding-inline:10px}}
+@container (max-width: 1020px){#trackerToolbar,#searchStatus{max-width:760px;padding-inline:16px}}
+@container (max-width: 480px){#trackerToolbar,#searchStatus{padding-inline:10px}}
 
 /* Consistency pass */
 html{scrollbar-gutter:stable;scrollbar-color:var(--muted) transparent;scrollbar-width:thin}
@@ -648,7 +648,10 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #linkDialog .quick-icon img{width:20px;height:20px;inset:4px;max-width:20px;max-height:20px;object-fit:contain}
 @media(pointer:coarse){#linkDialog .bm-grip,#linkDialog .bm-select,#linkAdd,#linkCancel{min-height:44px}#linkDialog .bm-grip{min-width:44px}}
 
-#searchStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;color:var(--muted)}#searchLabel{overflow-wrap:anywhere}#dlgE input:not([type=checkbox]),#dlgE select,#dlgE textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit}
+#searchStatus{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-block:8px;color:var(--muted)}
+#searchLabel{overflow-wrap:anywhere}
+#searchReset{white-space:nowrap}
+#dlgE input:not([type=checkbox]),#dlgE select,#dlgE textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit}
 /* Bookmark controls: use the same active theme tokens as the rest of OzVault. */
 #quickLinks #linkManage,#linkDialog button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;font-family:inherit}
 #quickLinks #linkManage,#linkDialog #linkAdd{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
