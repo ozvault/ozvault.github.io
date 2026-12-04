@@ -1,5 +1,4 @@
 // ---- Defaults. ----
-const WIKI="https://runescape.wiki/w/";
 const DEFAULTS = {
   daily: [
     {name:"Nemi Forest", url:"https://www.reddit.com/r/NemiForest/new/"},

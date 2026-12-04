@@ -87,7 +87,7 @@
 
 <dialog id="dlgT">
   <b>Theme</b>
-  <div class="row" id="thRow"><button data-th="dark">Dark</button><button data-th="light">Light</button><button data-th="auto">System</button></div>
+  <div class="row"><button data-th="dark">Dark</button><button data-th="light">Light</button><button data-th="auto">System</button></div>
   <p style="margin:14px 0 4px"><b>Accent colour</b></p>
   <div class="row" id="acRow"></div>
   <div class="row"><button id="tClose">Done</button></div>
@@ -117,7 +117,7 @@
   <select id="bmove" aria-label="Move selected tasks to another list"><option value="">Move to…</option><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
   <button id="bDel" class="danger">Delete</button><button id="bClr">Clear</button>
 </div>
-<dialog id="dlgStreak"><form method="dialog"><b id="streakTitle">Streak details</b><div class="streak-grid"><div><small>Current streak</small><strong id="streakCurrent"></strong></div><div><small>Personal best</small><strong id="streakBest"></strong></div></div><p>Complete all visible required entries each reset cycle to maintain your streak.</p><div class="row"><button value="close">Close</button></div></form></dialog><dialog id="dlgConfirm"><form method="dialog"><b id="confirmTitle">Confirm action</b><p id="confirmText"></p><div class="row"><button value="cancel" autofocus>Cancel</button><button id="confirmYes" value="yes">Continue</button></div></form></dialog><div id="notice" role="status" aria-live="polite" hidden></div><div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<dialog id="dlgStreak"><form method="dialog"><b id="streakTitle">Streak details</b><div class="streak-grid"><div><small>Current streak</small><strong id="streakCurrent"></strong></div><div><small>Personal best</small><strong id="streakBest"></strong></div></div><p>Complete all visible required entries each reset cycle to maintain your streak.</p><div class="row"><button value="close">Close</button></div></form></dialog><dialog id="dlgConfirm"><form method="dialog"><b>Confirm action</b><p id="confirmText"></p><div class="row"><button value="cancel" autofocus>Cancel</button><button value="yes">Continue</button></div></form></dialog><div id="notice" role="status" aria-live="polite" hidden></div><div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
 <script src="defaults.js"></script>
 <script src="app.js"></script>
