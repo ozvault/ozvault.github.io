@@ -150,7 +150,7 @@ function render(){
   if(locked&&document.body.classList.contains("edit")){$("edit").onclick();return}
   document.body.classList.add("compact");
   syncQuickActions();
-  syncView();syncSidebar();syncQuick();$("searchStatus").hidden=!Q||quickOpen||!!personalView;$("searchLabel").textContent="Filtered: "+$("q").value;$("clearSearch").hidden=!$("q").value;REM=0;
+  syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;REM=0;
   document.body.classList.toggle("searching",!!Q);
   const editMode=document.body.classList.contains("edit");
   $("manageStatus").hidden=!editMode;
@@ -202,7 +202,7 @@ function render(){
       if(TICK&&TICK.id===t.id)li.classList.add("just");
       const label=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a>`:esc(t.name);
       li.innerHTML=`<input type="checkbox" class="dc" aria-label="Done" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
-        <button class="a ed en" title="Edit">${PEN}</button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}</button><button class="a ed del" title="Delete">${TRASH}</button>`;
+        <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}<span class="entry-action-label">${t.hidden?"Unhide":"Hide"}</span></button><button class="a ed del" title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
       const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
@@ -236,8 +236,25 @@ function render(){
     sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
-    matches+=shown.length;if((Q&&!shown.length)||(!Q&&!editMode&&sectionView!=="all"&&sectionView!==k))sec.hidden=true;app.appendChild(sec)}
-  if(Q&&!matches){const empty=document.createElement("div");empty.className="search-empty";empty.innerHTML=`${ICO('<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 8l4 4m0-4-4 4"/>')}<strong>No matching entries</strong><p>Try searching for a different entry.</p><button type="button">Clear search</button>`;empty.querySelector("button").onclick=()=>$("clearSearch").click();app.appendChild(empty)}
+    const inView=Q||editMode||sectionView==="all"||sectionView===k;
+    if(inView)matches+=shown.length;
+    sec.hidden=!inView||!!Q&&!shown.length;
+    app.appendChild(sec)}
+  const filters=[];
+  if(Q)filters.push(`Search: “${$("q").value.trim()}”`);
+  else if(!editMode){
+    if(viewKeys().some(k=>S.showHidden[k]))filters.push("Showing hidden entries");
+    if(ROOT.hideDone)filters.push("Completed entries hidden");
+  }
+  $("searchStatus").hidden=!filters.length||quickOpen||!!personalView;
+  const resultCount=matches===1?"1 entry":`${matches} entries`;
+  $("searchLabel").textContent=filters.length?[resultCount,...filters].join(" · "):"";
+  if(Q&&!matches){
+    const empty=document.createElement("div");
+    empty.className="search-empty";
+    empty.innerHTML="<strong>No matching entries</strong><p>Try a different search or clear search and filters.</p>";
+    app.appendChild(empty);
+  }
   if(locked){
     app.querySelectorAll("button:not(#vacationManage),input").forEach(control=>{control.disabled=true});
     app.querySelectorAll("a,summary,.info").forEach(control=>{control.inert=true});
@@ -347,13 +364,25 @@ function encodeBackup(data){
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
   return btoa(binary)
 }
-function showExport(){$("tok").value=encodeBackup(ROOT);$("copy").textContent="Copy"}
+function showExport(){$("tok").value=encodeBackup(ROOT);$("copyStatus").textContent=""}
+function syncImportInput(){
+  $("go").disabled=!$("imp").value.trim();
+  $("err").hidden=true;
+}
 function openIO(){ $("exBox").style.display=""; $("imBox").style.display="";
-  showExport(); $("imp").value=""; $("err").style.display="none";
+  showExport(); $("imp").value=""; syncImportInput();
   $("dlg").showModal()}
 $("io").onclick=openIO;
 $("close").onclick=()=>$("dlg").close();
-$("copy").onclick=async()=>{$("tok").select();try{await navigator.clipboard.writeText($("tok").value)}catch(e){if(!document.execCommand("copy"))return}$("copy").textContent="Copied ✓"};
+$("imp").oninput=syncImportInput;
+$("copy").onclick=async()=>{
+  $("copyStatus").textContent="";
+  $("tok").select();
+  let copied=false;
+  try{await navigator.clipboard.writeText($("tok").value);copied=true}
+  catch(_){try{copied=document.execCommand("copy")}catch(_){}}
+  $("copyStatus").textContent=copied?"Backup code copied.":"Couldn’t copy automatically. Copy the selected code manually.";
+};
 // Accepts JSON or a code
 function parseImport(text){const t=text.replace(/^\uFEFF/,"").trim();
   if(t[0]==="{")return JSON.parse(t);
@@ -361,17 +390,28 @@ function parseImport(text){const t=text.replace(/^\uFEFF/,"").trim();
   return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}
 // Checks imported lists and fills in anything a hand-edited file left out
 function cleanData(d){const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
-  if(!obj(d)||!obj(d.tasks))throw 0;d.done=obj(d.done)?d.done:{};d.cycle=obj(d.cycle)?d.cycle:{};
+  if(!obj(d)||!obj(d.tasks)||Object.keys(d.tasks).some(k=>!Object.prototype.hasOwnProperty.call(CYCLES,k)))throw 0;
+  d.done=obj(d.done)?d.done:{};d.cycle=obj(d.cycle)?d.cycle:{};
   for(const k in CYCLES){const L=d.tasks[k]===undefined?[]:d.tasks[k];if(!Array.isArray(L))throw 0;
     d.tasks[k]=L.map(t=>{if(!obj(t)||typeof t.name!=="string"||!t.name.trim())throw 0;
       t.id=String(t.id||uid());t.url=fixUrl(String(t.url||""));t.note=String(t.note||"");
       if(t.wiki!==undefined)t.wiki=fixUrl(String(t.wiki||""));if(t.subs!==undefined){if(!Array.isArray(t.subs))throw 0;t.subs=t.subs.map(s=>{if(!obj(s)||typeof s.name!=="string"||!s.name.trim())throw 0;return {id:String(s.id||uid()),name:s.name,note:String(s.note||"")}})}return t});
     d.done[k]=obj(d.done[k])?d.done[k]:{}}
   return d}
-$("go").onclick=async()=>{if(!await askConfirm("Importing this backup will replace your current checklist and progress. Continue?"))return;try{const o=parseImport($("imp").value);
-  const isRoot=!!(o.profiles&&o.profiles[o.current]);
-  if(isRoot)Object.values(o.profiles).forEach(p=>{p.name=String(p.name||"Character");cleanData(p.data)});else cleanData(o);
-  snap("Data imported");if(isRoot)ROOT=o;else ROOT.profiles[ROOT.current].data=o;SEL.clear();pick();applyTheme();checkResets();RS=[];save();fillProf();render();$("dlg").close()}catch(e){$("err").style.display="block"}};
+$("go").onclick=async()=>{
+  if($("go").disabled)return;
+  $("err").hidden=true;
+  let backup,isRoot;
+  try{
+    backup=parseImport($("imp").value);
+    isRoot=!!(backup?.profiles&&typeof backup.current==="string"&&Object.prototype.hasOwnProperty.call(backup.profiles,backup.current));
+    if(isRoot)Object.values(backup.profiles).forEach(p=>{p.name=String(p.name||"Character");cleanData(p.data)});
+    else cleanData(backup);
+  }catch(_){$("err").hidden=false;return}
+  const scope=isRoot?"all characters and their checklist progress":"the current character’s checklist and progress";
+  if(!await askConfirm(`Importing this backup will replace ${scope}. Continue?`))return;
+  snap("Data imported");if(isRoot)ROOT=backup;else ROOT.profiles[ROOT.current].data=backup;SEL.clear();pick();applyTheme();checkResets();RS=[];save();fillProf();render();$("dlg").close()
+};
 $("defs").onclick=async()=>{if(await askConfirm("Replace all your tasks and progress with the default list?")){snap("Reset to defaults");ROOT.profiles[ROOT.current].data=fresh();pick();checkResets();RS=[];save();render();$("dlg").close()}};
 
 function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],i=from.findIndex(x=>x.id===id);if(i<0)return;
@@ -573,7 +613,15 @@ window.RSChecklist={
 };
 function askConfirm(message){const d=$("dlgConfirm");$("confirmText").textContent=message;d.returnValue="cancel";return new Promise(resolve=>{d.addEventListener("close",()=>resolve(d.returnValue==="yes"),{once:true});d.showModal()})}
 let noticeTimer;function showNotice(message){const el=$("notice");el.textContent=message;el.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,6500)}window.rsNotice=showNotice;
-$("searchReset").onclick=()=>{$("clearSearch").click()};
+$("searchReset").onclick=()=>{
+  if(ROOT.hideDone||Object.keys(CYCLES).some(k=>S.showHidden[k])){
+    for(const k in CYCLES)S.showHidden[k]=false;
+    ROOT.hideDone=false;
+    save();
+  }
+  $("clearSearch").click();
+  $("paletteOpen").focus();
+};
 $("clearSearch").onclick=()=>{$("q").value="";Q="";render()};
 document.addEventListener("keydown",e=>{if(quickOpen||personalView||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open]"))return;if(e.key==="/"){e.preventDefault();$("paletteOpen").click()}if(e.key.toLowerCase()==="e"&&!e.repeat){e.preventDefault();$("edit").click()}});
 for(const b of document.querySelectorAll("[data-view]"))b.querySelector(".sideicon").innerHTML=ICO(UI_ICONS[b.dataset.view]);

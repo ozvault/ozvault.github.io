@@ -107,7 +107,7 @@ textarea{height:90px;font-size:13px}
 .cmenu .mh.sep{border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
 .cmenu .hint{font-size:12px;color:var(--muted);padding:4px 8px 2px;max-width:240px}
 #vmenu{overflow-y:auto}
-body.no-wk:not(.edit) .wk,body.no-hd:not(.edit) .hd{display:none}
+body.no-wk .wk,body.edit #app .wk,body.no-hd:not(.edit) .hd{display:none}
 
 /* --- skip, pin, bulk, character menu --- */
 .a.on{border-color:transparent;color:var(--accent)}
@@ -223,6 +223,8 @@ dialog{padding:22px;border-radius:17px;box-shadow:0 24px 80px #0006;max-width:50
 dialog>b,dialog form>b,#exBox>b,#imBox>b,#settingsTitle,#linkTitle{margin:0;font-size:19px;line-height:1.4;letter-spacing:-.4px;font-weight:750}
 dialog p{color:var(--muted);font-size:13px;line-height:1.5}dialog label{font-size:12px;font-weight:600;margin:13px 0 5px}
 #dlg #err{color:var(--warn)}
+#copyStatus{align-self:center;color:var(--muted);font-size:13px}
+#copyStatus:empty{display:none}
 dialog input[type=text],dialog textarea,dialog select{background:var(--bg);border-radius:9px;padding:9px 11px;min-height:38px}dialog select{width:100%}dialog textarea{resize:vertical}
 dialog .row button{min-height:37px;padding:8px 13px!important;font-size:13px!important}dialog form>.row:last-child{margin-top:18px;justify-content:flex-end}dialog form>.row:last-child button,#dlg .row button{min-width:90px}
 #eWa,#subAdd{color:var(--accent)}#subAdd{width:100%;margin-top:8px}.multioption{padding:10px;background:var(--surface);border-radius:9px}.subeditor{padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;gap:7px}
@@ -440,7 +442,8 @@ body:not(.nav-expanded) #tb.sidebar #cloudMenuBtn{display:none!important}
 body:not(.nav-expanded) #tb.sidebar #cloudAuthBtn{width:100%}
 #cloudMenu{min-width:140px}#cloudMenu #cloudSignOut{width:100%;justify-content:flex-start}
 .search-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 16px;text-align:center;color:var(--muted)}
-.search-empty>svg{width:36px;height:36px}.search-empty strong{font-size:17px;color:var(--text)}.search-empty p{margin:0 0 4px;font-size:13px}.search-empty button{padding:7px 14px}
+.search-empty strong{font-size:17px;color:var(--text)}.search-empty p{margin:0 0 4px;font-size:13px}
+#searchStatus{flex-wrap:wrap}
 #app li:not(.empty-state){transition:background-color .15s ease;border-radius:5px}
 @media(hover:hover){#app li:not(.empty-state):hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}}
 #app .a svg,.sideicon svg{width:18px;height:18px;vertical-align:middle}
@@ -477,6 +480,18 @@ body.compact #app li>.n{padding-top:3px;min-width:0}
 #tb.sidebar button.on{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 @media(min-width:701px){body:not(.nav-expanded) #tb.sidebar #charSwitch::before{content:none}body:not(.nav-expanded) #tb.sidebar #charSwitch .char-chevron{display:none}body:not(.nav-expanded) #tb.sidebar .sideicon{width:22px}body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}}
 @media(pointer:coarse){body.compact #app li:not(.empty-state){min-height:36px}body.compact #app li>.a{height:32px}body.compact #app li>.dc,body.compact #app li>.sc{width:20px;height:20px;margin-top:5px}}
+.entry-action-label{display:none}
+body.compact.edit #app li[data-task-id]{flex-wrap:wrap}
+body.compact.edit #app li>.a:is(.en,.hd,.del){display:inline-flex;width:auto;flex:0 0 auto;gap:4px;padding:3px 6px;border-color:var(--line);background:var(--surface)}
+body.compact.edit #app li>.a:is(.en,.hd,.del):hover{color:var(--accent);border-color:var(--accent)}
+body.edit #app .entry-action-label{display:inline;font-size:12px}
+@media(max-width:640px),(pointer:coarse){
+  body.compact.edit #app li[data-task-id]>.n{flex:1 1 calc(100% - 40px)}
+}
+@media(pointer:coarse){
+  body.compact.edit #app li>.a{min-width:44px;min-height:44px}
+  body.compact.edit #app li>.a:is(.en,.hd,.del){padding-inline:9px}
+}
 #toast::before{content:"✓";color:var(--ok);font-weight:700} #notice{overflow-wrap:anywhere}
 
 /* Unified surfaces and compact section controls. */
