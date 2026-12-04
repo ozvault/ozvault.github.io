@@ -232,7 +232,9 @@ function render(){
     if(!shown.length){const empty=document.createElement("li");empty.className="empty-state";empty.textContent=Q?"No matching entries":all.length?"No entries in this view":"No entries yet. Use Manage entries to add one.";if(!Q&&!editMode&&ROOT.hideDone&&complete){empty.classList.add("all-complete");empty.textContent="✓ All "+CYCLES[k].unit+"ly activities completed";if(k==="daily")empty.textContent="✓ All daily activities completed";if(k==="monthly")empty.textContent="✓ All monthly activities completed";if(k==="weekly")empty.textContent="✓ All weekly activities completed"}ul.appendChild(empty)}
     sec.querySelector("[data-all]").onclick=()=>{if(!vis.length)return;const wasFull=vis.every(t=>done[t.id]);snap(CYCLES[k].title+(wasFull?" unmarked":" marked complete"));vis.forEach(t=>setParent(t,done,!wasFull));if(!wasFull){POP=k}save();render()};
     const sh=sec.querySelector("[data-sh]");if(sh)sh.onclick=()=>{S.showHidden[k]=!show;save();render()};
-    sec.querySelector("[data-sel]").onclick=()=>{const every=shown.length&&shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
+    const selectAll=sec.querySelector("[data-sel]");
+    selectAll.hidden=shown.length<2;
+    selectAll.onclick=()=>{const every=shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
     sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
@@ -247,14 +249,8 @@ function render(){
     if(ROOT.hideDone)filters.push("Completed entries hidden");
   }
   $("searchStatus").hidden=!filters.length||quickOpen||!!personalView;
-  const resultCount=matches===1?"1 entry":`${matches} entries`;
+  const resultCount=matches===0?"No matching entries":matches===1?"1 entry":`${matches} entries`;
   $("searchLabel").textContent=filters.length?[resultCount,...filters].join(" · "):"";
-  if(Q&&!matches){
-    const empty=document.createElement("div");
-    empty.className="search-empty";
-    empty.innerHTML="<strong>No matching entries</strong><p>Try a different search or clear search and filters.</p>";
-    app.appendChild(empty);
-  }
   if(locked){
     app.querySelectorAll("button:not(#vacationManage),input").forEach(control=>{control.disabled=true});
     app.querySelectorAll("a,summary,.info").forEach(control=>{control.inert=true});
