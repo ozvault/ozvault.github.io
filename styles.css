@@ -114,7 +114,7 @@ body.edit .sc{display:inline-block}
 body.edit .dc{display:none}
 #pname{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .cmenu{position:fixed;z-index:30;min-width:240px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:var(--shadow)}
-.cmenu[hidden]{display:none}
+
 .cmenu .mh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
 .cmenu .mi{display:flex;align-items:center;gap:2px;border-radius:6px}
 .cmenu .mi:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
@@ -286,12 +286,12 @@ body.nav-expanded #tb.sidebar{width:224px;flex-basis:224px;padding:16px 12px}
 .sidegroup{display:flex;flex-direction:column;gap:5px;border-bottom:1px solid var(--line);padding-bottom:12px}.sidegroup:last-child{border:0}.sidebottom{margin-top:0;border-bottom:0}
 .sideheading{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
 #tb.sidebar button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:38px!important;padding:7px 9px;background:transparent;border-color:transparent;white-space:nowrap;overflow:hidden;font-size:13px}
-#tb.sidebar button[hidden]{display:none!important}.sideicon{font-size:18px;line-height:1;width:22px;flex:none;text-align:center;color:var(--muted)}
+.sideicon{font-size:18px;line-height:1;width:22px;flex:none;text-align:center;color:var(--muted)}
 #tb.sidebar button.on .sideicon{color:var(--accent)}.sidelabel{overflow:hidden;text-overflow:ellipsis}
 body:not(.nav-expanded) .sidebar .sidelabel,body:not(.nav-expanded) .sidebar .sideheading,body:not(.nav-expanded) #cloudStatus{display:none}
 body:not(.nav-expanded) #tb.sidebar button{justify-content:center;padding:7px 0}
 
-#app section[hidden]{display:none!important}#sideBackdrop[hidden]{display:none}
+
 @media(max-width:700px){
  body.compact #hdr{gap:7px;padding:8px 10px}#hdr .ttl{display:none}#hdr .brand-icon{width:27px;height:27px}
  #tb.sidebar,body.nav-expanded #tb.sidebar{position:fixed;top:0;bottom:0;left:0;width:min(280px,85vw);max-height:100dvh;min-height:0;padding:18px 14px;z-index:28;transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
@@ -326,7 +326,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 @media(max-width:640px){#trackerToolbar #vbtn svg{width:15px;height:15px}}
 
 /* Character switcher: full-width identity, separate lightweight actions. */
-#tb.sidebar #runePixels[hidden]{display:none!important}
+
 .character-group .character-row{display:flex;flex-direction:column;align-items:stretch;gap:0}
 
 .character-group #pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
@@ -657,7 +657,7 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 .note-toolbar{display:flex;flex-wrap:wrap;gap:5px}.note-toolbar button{min-width:34px}#vaultNotes{min-height:280px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);overflow-wrap:anywhere;outline:none}#vaultNotes:focus{border-color:var(--accent)}#vaultNotes:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}#vaultNotes a{color:var(--accent);cursor:pointer;text-decoration:underline}#vaultNotes [data-note-check]{cursor:pointer;color:var(--accent);font-size:1.2em}#vaultNotes ul,#vaultNotes ol{padding-left:25px;list-style:revert}#vaultNotes li{list-style:revert}.link-wrap{min-width:0}#linkDialog form{display:grid;gap:12px}#linkDialog label{display:grid;gap:5px}#linkDialog input{width:100%;min-width:0}#quickActions{flex:none;display:grid;justify-items:end;gap:8px;pointer-events:auto}#quickActions[hidden]{display:none}#actionToggle{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:22px;box-shadow:0 4px 14px #0004}#actionMenu{display:grid;gap:5px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004}#actionMenu[hidden]{display:none}#actionMenu button{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;column-gap:8px;width:100%;padding-inline:10px;text-align:start}#actionMenu button>span:first-child{text-align:center;color:var(--muted);line-height:1}body.nav-mobile.nav-expanded #quickActions{display:none}#workspace{padding-bottom:72px}
 
 /* Quick Links management */
-#linkAdd[hidden]{display:none!important}#linkManage[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}.link-wrap{display:flex;flex-direction:column}.link-wrap .quick-card{flex:1}
+#linkManage[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}.link-wrap{display:flex;flex-direction:column}.link-wrap .quick-card{flex:1}
 
 #linkDialog{box-sizing:border-box;width:min(600px,calc(100% - 24px));max-width:600px;max-height:85dvh;padding:0;overflow:hidden;border-radius:14px}
 #linkDialog[open]{display:flex;flex-direction:column}
@@ -722,12 +722,12 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #quickActions #actionToggle{box-sizing:border-box;display:grid;place-items:center;text-indent:0}
 #quickActions #actionToggle .quick-bolt{display:block;width:22px;height:22px;margin:0;padding:0;flex:none;pointer-events:none}
 
-#notesPage [hidden]{display:none!important}#noteSearch,#noteTitle{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}#noteSearch{max-width:380px;margin-bottom:16px}#noteCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}.note-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:12px;min-height:180px;padding:16px;overflow:hidden}.note-card-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.note-card strong{font-size:16px;overflow-wrap:anywhere}.note-preview{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.note-card small{margin-top:auto;color:var(--muted)}.note-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.note-actions span{flex:1}#noteDelete{color:var(--warn)}#noteTitle{font-size:24px;font-weight:650;border-color:transparent;background:transparent}#noteEditor{min-height:65vh}#notesPage #vaultNotes{min-height:max(360px,55vh);border-color:transparent;background:transparent;padding:12px 4px}#notesPage #vaultNotes:focus{border-color:var(--line)}#noteEditor .note-toolbar{border-block:1px solid var(--line);padding:8px 0}@media(max-width:600px){#noteCards{grid-template-columns:1fr}#noteTitle{font-size:21px}#noteEditor{padding:10px}}
+#noteSearch,#noteTitle{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}#noteCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}.note-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:12px;min-height:180px;padding:16px;overflow:hidden}.note-card-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.note-card strong{font-size:16px;overflow-wrap:anywhere}.note-preview{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.note-card small{margin-top:auto;color:var(--muted)}.note-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.note-actions span{flex:1}#noteDelete{color:var(--warn)}#noteTitle{font-size:24px;font-weight:650;border-color:transparent;background:transparent}#noteEditor{min-height:65vh}#notesPage #vaultNotes{min-height:max(360px,55vh);border-color:transparent;background:transparent;padding:12px 4px}#notesPage #vaultNotes:focus{border-color:var(--line)}#noteEditor .note-toolbar{border-block:1px solid var(--line);padding:8px 0}@media(max-width:600px){#noteCards{grid-template-columns:1fr}#noteTitle{font-size:21px}#noteEditor{padding:10px}}
 
 .note-toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--card)}
 
 /* Notes: consistent theme-aware controls and centered toolbar icons. */
-#trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,#addFirstTask,
+#trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,#addFirstTask,#notesPage .notes-empty button,
 #notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:0;padding:0 12px;border-radius:8px;font:13px/1 var(--site-font);white-space:nowrap}
 #notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button,#app .empty-state button{border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:none}
 #app .empty-state{flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -743,16 +743,23 @@ body.edit #app button[data-new]:hover{border-color:var(--accent)!important}
 #notesPage #noteDelete{color:var(--warn)}
 #notesPage #noteDelete:hover{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 @media(max-width:640px),(pointer:coarse){
-  #trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,#addFirstTask,
+  #trackerToolbar :is(#vbtn,#edit),#searchReset,#quickLinks #linkManage,#app .empty-state button,#addFirstTask,#notesPage .notes-empty button,
   #notesPage #noteNew,#notesPage .note-actions button,#notesPage .note-toolbar button{min-height:44px}
   #notesPage .note-toolbar button{width:44px;min-width:44px;max-width:44px;flex-basis:44px}
 }
 
-.notes-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:32px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.notes-empty svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.notes-empty strong{font-size:16px;color:var(--text)}.notes-empty span{font-size:13px}
+.notes-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:32px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.notes-empty svg{width:36px;height:36px;color:var(--accent);margin-bottom:4px}.notes-empty strong{font-size:16px;color:var(--text);overflow-wrap:anywhere}.notes-empty span{font-size:13px}
 
 /* Notes heading and search controls. */
 
-#notesBoard #noteSearch{height:40px;margin-bottom:14px}@media(max-width:640px),(pointer:coarse){#notesBoard #noteSearch{height:44px}}
+.note-search-field{position:relative;max-width:380px;margin-bottom:14px}
+#notesBoard #noteSearch{height:40px;padding-inline-end:44px}
+#noteSearch::-webkit-search-cancel-button{display:none}
+#notesBoard #noteSearchClear{position:absolute;inset-block:0;inset-inline-end:0;display:grid;place-items:center;width:40px;padding:0;border:0;background:transparent;color:var(--muted);font-size:20px}
+#notesBoard #noteSearchClear:hover{color:var(--accent)}
+#notesBoard #noteSearchClear:focus-visible{outline-offset:-3px}
+
+@media(max-width:640px),(pointer:coarse){#notesBoard #noteSearch{height:44px}#notesBoard #noteSearchClear{width:44px}}
 
 /* Notes count shares the title baseline; search and creation share a row. */
 
