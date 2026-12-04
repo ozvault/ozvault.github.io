@@ -101,9 +101,14 @@ function buildSwatches(){const r=$("acRow");r.innerHTML="";for(const k of ["gold
   picker.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 7 5 5M9 10l6.5-6.5a2.8 2.8 0 0 1 4 4L13 14l-4-4Z"/><path d="m10 11-6 6v3h3l6-6"/></svg>';
   picker.appendChild(c);
   r.appendChild(picker)}
-function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/86400);s%=86400;
-  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,"0");
-  return d?d+"d "+p(h)+"h":h?p(h)+"h "+p(m)+"m":p(m)+"m "+p(x)+"s"}
+function fmt(ms){
+  const seconds=Math.max(0,Math.ceil(ms/1000));
+  if(ms<60000)return `${seconds}s`;
+  const minutes=Math.floor(ms/60000),days=Math.floor(minutes/1440),hours=Math.floor(minutes/60)%24;
+  const remainingMinutes=minutes%60;
+  if(days)return `${days}d ${hours}h ${remainingMinutes}m`;
+  return hours?`${hours}h ${remainingMinutes}m`:`${remainingMinutes}m`;
+}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fixUrl=u=>u&&!/^https?:\/\//i.test(u)?"https://"+u:u;
 
@@ -157,12 +162,14 @@ function render(){
   if(locked&&document.body.classList.contains("edit")){$("edit").onclick();return}
   document.body.classList.add("compact");
   syncQuickActions();
-  syncView();syncSidebar();syncQuick();$("clearSearch").hidden=!$("q").value;
+  syncView();syncSidebar();syncQuick();
   document.body.classList.toggle("searching",!!Q);
-  const editMode=document.body.classList.contains("edit");
-  const app=$("app"),bulk=$("bulk"),vacationBanner=$("vacationBanner");
+  const editMode=document.body.classList.contains("edit"),query=Q.toLowerCase();
+  const firstUse=!editMode&&!Q&&!locked&&Object.keys(CYCLES).every(k=>!S.tasks[k].length);
+  const app=$("app"),bulk=$("bulk"),vacationBanner=$("vacationBanner"),firstTask=$("firstTask");
   bulk.hidden=!editMode;
-  app.replaceChildren(bulk,vacationBanner);
+  firstTask.hidden=!firstUse;
+  app.replaceChildren(bulk,vacationBanner,firstTask);
   app.classList.toggle("vacation-locked",locked);
   vacationBanner.hidden=!locked;
   $("edit").disabled=locked;
@@ -174,9 +181,9 @@ function render(){
     if($("dlgE").open)$("dlgE").close();
   }
   app.classList.toggle("show-task-notes",ROOT.showTaskNotesInline===true);
-  let matches=0;
+  let matches=0,taskNumber=0;
   const streakPanel=document.createElement("div");streakPanel.className="tracker-streak-summary";streakPanel.setAttribute("role","group");streakPanel.setAttribute("aria-label","Streak summary");
-  streakPanel.hidden=ROOT.showStreakSummary===false;
+  streakPanel.hidden=firstUse||ROOT.showStreakSummary===false;
   streakPanel.innerHTML=`<div class="tracker-streak-values"></div>`;app.appendChild(streakPanel);
   for(const k in CYCLES){
     const sec=document.createElement("section");
@@ -185,11 +192,13 @@ function render(){
     const cnt=vis.filter(t=>done[t.id]).length,complete=vis.length>0&&cnt===vis.length;
     if(syncStreak(k,vis))save();
     sec.dataset.k=k;sec.dataset.left=vis.length-cnt;
+    sec.classList.toggle("empty-section",!all.length);
     // Reopen sections collapsed automatically by older versions; preserve manual collapse.
     if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;save()}
     const stk=curStreak(k),sb=S.streak[k]?S.streak[k].best:0;
     const shopRuns=all.filter(t=>subs(t).length),allShopRunsOpen=shopRuns.length>0&&shopRuns.every(t=>t.subOpen);
-    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${cnt} of ${vis.length} entries complete">${complete?ICO('<path d="m5 12 4 4L19 6"/>'):""}${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="Section actions" aria-label="Section actions">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button><button class="ed" data-sel>Select all</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div></details></div>
+    const sectionActions=k.charAt(0).toUpperCase()+k.slice(1)+" actions";
+    sec.innerHTML=`<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[k].title}" aria-expanded="${!S.collapsed[k]||!!Q}"><span class="section-icon">${ICO(UI_ICONS[k])}</span><span class="section-title">${CYCLES[k].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${cnt} of ${vis.length} entries complete">${complete?ICO('<path d="m5 12 4 4L19 6"/>'):""}${cnt}/${vis.length}</strong></div><details class="section-menu"><summary title="${sectionActions}" aria-label="${sectionActions}">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${vis.length?"":"disabled"}>${complete?"Unmark all":"Mark all complete"}</button>${shopRuns.length?`<button data-shop-toggle ${Q?"disabled":""}>${allShopRunsOpen?"Collapse":"Expand"} all shop runs</button>`:""}${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}<button class="ed" data-sel>Select all</button></div></details></div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" ${ROOT.showResetCountdowns===false?"hidden":""} title="${esc('Resets '+resetLabel(k))}"><span>Resets in <span class="timer" data-k="${k}"></span></span></div><ul></ul>
       <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
     const streakDetails=()=>{const unit=CYCLES[k].unit;$("streakTitle").textContent=CYCLES[k].title+" streak";$("streakCurrent").textContent=stk+" "+unit+(stk===1?"":"s");$("streakBest").textContent=sb+" "+unit+(sb===1?"":"s");$("dlgStreak").showModal()};
@@ -203,13 +212,16 @@ function render(){
     all.map((t,i)=>[t,i]).sort((a,b)=>rankOf(k,a[0])-rankOf(k,b[0])||a[1]-b[1]).map(x=>x[0]).forEach(t=>{
       if(t.hidden&&!show&&!editMode&&!Q)return;
       if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q&&!editMode)return;
-      if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(Q))return;shown.push(t);
+      if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(query))return;shown.push(t);
       const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
       const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",sk?"skp":"",t.pinned?"pinned":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
       if(TICK&&TICK.id===t.id)li.classList.add("just");
-      const label=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a>`:esc(t.name);
-      li.innerHTML=`<input type="checkbox" class="dc" aria-label="Done" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
-        <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}<span class="entry-action-label">${t.hidden?"Unhide":"Hide"}</span></button><button class="a ed del" title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
+      const checkboxId=`task-done-${++taskNumber}`;
+      const hasSubtasks=subs(t).length>0,canTapName=!hasSubtasks&&!editMode&&!locked&&!sk;
+      const label=canTapName?`<label class="task-name-toggle" for="${checkboxId}">${esc(t.name)}</label>`:hasSubtasks?"":esc(t.name);
+      const entryLink=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`:"";
+      li.innerHTML=`<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(t.name)} complete" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}${entryLink}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
+        <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}<span class="entry-action-label">${t.hidden?"Unhide":"Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
       const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
@@ -224,18 +236,17 @@ function render(){
       li.ondragover=e=>{if(DRAG){e.preventDefault();li.classList.add("over")}};
       li.ondragleave=()=>li.classList.remove("over");
       li.ondrop=e=>{e.preventDefault();e.stopPropagation();li.classList.remove("over");if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,t.id)}};
-      if(subs(t).length){
+      if(hasSubtasks){
         const expanded=!!t.subOpen||!!Q;
         const toggle=document.createElement("button");toggle.type="button";toggle.className="subtoggle";
         toggle.setAttribute("aria-expanded",String(expanded));toggle.innerHTML=`<span class="subname">${esc(t.name)}</span> <span class="subcount">${subCount(t,done)}/${subs(t).length}</span> <span class="subchevron" aria-hidden="true">${ICO('<path d="m9 4 8 8-8 8"/>')}</span>`;
         toggle.onclick=()=>{if(Q)return;t.subOpen=!expanded;save();render()};
-        const title=li.querySelector(".n>b");title.replaceChildren(toggle);
-        if(t.url){const link=document.createElement("a");link.href=t.url;link.target="_blank";link.rel="noopener";link.className="subparentlink";link.textContent="↗";link.title="Open entry link";link.setAttribute("aria-label","Open entry link");title.appendChild(link)}
+        li.querySelector(".n>b").prepend(toggle);
         const panel=document.createElement("div");panel.className="subpanel";panel.hidden=!expanded;
         for(const sub of subs(t)){const row=document.createElement("button");row.type="button";row.className="subitem";row.disabled=sk;row.setAttribute("aria-pressed",String(!!done[sub.id]));row.innerHTML=`<span>${esc(sub.name)}</span>${sub.note?`<small>${esc(sub.note)}</small>`:""}`;
           row.onclick=()=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(done[sub.id])delete done[sub.id];else done[sub.id]=true;if(subCount(t,done)===subs(t).length){done[t.id]=true;t.subOpen=false}else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render();if(row.isConnected===false){const next=document.querySelector(`[data-sub-id="${CSS.escape(sub.id)}"]`);if(next&&!next.closest("[hidden]"))next.focus({preventScroll:true})}};row.dataset.subId=sub.id;panel.appendChild(row)}
         li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
-      }if(Q){for(const node of li.querySelectorAll(".n b:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note")){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);for(const text of texts){const raw=text.nodeValue,lower=raw.toLowerCase();let pos=0,at;const frag=document.createDocumentFragment();while((at=lower.indexOf(Q,pos))!==-1){frag.append(raw.slice(pos,at));const mark=document.createElement("mark");mark.textContent=raw.slice(at,at+Q.length);frag.append(mark);pos=at+Q.length}if(pos){frag.append(raw.slice(pos));text.replaceWith(frag)}}}}ul.appendChild(li)});
+      }if(Q){for(const node of li.querySelectorAll(".n b:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note")){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);for(const text of texts){const raw=text.nodeValue,lower=raw.toLowerCase();let pos=0,at;const frag=document.createDocumentFragment();while((at=lower.indexOf(query,pos))!==-1){frag.append(raw.slice(pos,at));const mark=document.createElement("mark");mark.textContent=raw.slice(at,at+query.length);frag.append(mark);pos=at+query.length}if(pos){frag.append(raw.slice(pos));text.replaceWith(frag)}}}}ul.appendChild(li)});
     if(!shown.length&&!Q){
       const empty=document.createElement("li");
       empty.className="empty-state";
@@ -243,8 +254,7 @@ function render(){
       action.type="button";
       if(!all.length){
         message.textContent="No entries yet";
-        action.textContent="Add entry";
-        action.onclick=()=>sec.querySelector("[data-new]").click();
+        action.hidden=true;
       }else if(!editMode&&ROOT.hideDone&&vis.length){
         message.textContent="No entries match your filters";
         action.textContent="Clear Filters";
@@ -267,21 +277,36 @@ function render(){
     const selectAll=sec.querySelector("[data-sel]");
     selectAll.hidden=shown.length<2;
     selectAll.onclick=()=>{const every=shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
-    sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
+    sec.querySelector("[data-new]").onclick=()=>openNewEntry(k);
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
     matches+=shown.length;
-    sec.hidden=!!Q&&!shown.length;
+    sec.hidden=firstUse||(!!Q&&!shown.length);
     app.appendChild(sec)}
   const filters=[];
-  if(Q)filters.push(`Search: “${$("q").value.trim()}”`);
+  if(Q)filters.push([`Search: “${Q.trim()}”`,clearSearch]);
   else if(!editMode){
-    if(Object.keys(CYCLES).some(k=>S.showHidden[k]))filters.push("Showing hidden entries");
-    if(ROOT.hideDone)filters.push("Completed entries hidden");
+    if(Object.keys(CYCLES).some(k=>S.showHidden[k]))filters.push(["Showing hidden entries",()=>{
+      for(const k in CYCLES)S.showHidden[k]=false;
+      save();render();
+    }]);
+    if(ROOT.hideDone)filters.push(["Completed entries hidden",()=>$("sideDone").click()]);
   }
   $("searchStatus").hidden=!filters.length||quickOpen||!!personalView;
   const resultCount=matches===0?"No entries match your filters":matches===1?"1 entry":`${matches} entries`;
-  $("searchLabel").textContent=filters.length?[resultCount,...filters].join(" · "):"";
+  $("searchLabel").textContent=filters.length?resultCount:"";
+  const chips=$("filterChips");
+  chips.replaceChildren(...filters.map(([label,remove])=>{
+    const button=document.createElement("button"),icon=document.createElement("span");
+    button.type="button";
+    button.textContent=label;
+    button.setAttribute("aria-label",`Remove filter: ${label}`);
+    icon.textContent="×";
+    icon.setAttribute("aria-hidden","true");
+    button.append(icon);
+    button.onclick=()=>{remove();(chips.querySelector("button")||$("vbtn")).focus()};
+    return button;
+  }));
   if(locked){
     app.querySelectorAll("button:not(#vacationManage,[data-view-action]),input").forEach(control=>{control.disabled=true});
     app.querySelectorAll("a,summary,.info").forEach(control=>{control.inert=true});
@@ -296,17 +321,23 @@ function tick(){
   if(vacationActive(n.getTime())!==$("app").classList.contains("vacation-locked")){render();return}
   remindBeforeReset(n);
   document.querySelectorAll(".timer").forEach(el=>{const k=el.dataset.k,l=CYCLES[k].last(n),ms=CYCLES[k].next(l)-n.getTime();
-    el.textContent=fmt(ms);el.title="Next reset: "+new Date(CYCLES[k].next(l)).toLocaleString()+" · 00:00 UTC";const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&+sc.dataset.left>0)})}
+    const countdown=fmt(ms);
+    if(el.textContent!==countdown)el.textContent=countdown;
+    if(!el.title)el.title="Next reset: "+new Date(CYCLES[k].next(l)).toLocaleString()+" · 00:00 UTC";
+    const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&+sc.dataset.left>0)})}
 
 const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];
 function drawSubs(){$("subError").textContent="";const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>{s[k]=inputs[j].value;if(k==="name")$("subError").textContent=""});row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
 $("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
 $("subAdd").onclick=()=>{draftSubs.push({id:uid(),name:""});drawSubs()};
-function openEdit(k,t,isNew=false){if(vacationActive())return;editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit entry";$("eDuplicate").hidden=adding;draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
-$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(vacationActive()||!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),note:(s.note||"").trim()})):[];if($("eMulti").checked&&!next.length){e.preventDefault();$("subError").textContent="Add at least one named subtask.";return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;delete editing.autoSub;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else{d[editing.id]=true;if(!wasDone)editing.subOpen=false}}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
+function openNewEntry(k){openEdit(k,{id:uid(),name:"",hidden:false},true)}
+function openEdit(k,t,isNew=false){if(vacationActive())return;editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit entry";$("eDuplicate").hidden=adding;draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("entryOptions").open=!!(t.url||t.wiki||t.note||draftSubs.length);$("dlgE").showModal()}
+$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(vacationActive()||!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),note:(s.note||"").trim()})):[];if($("eMulti").checked&&!next.length){e.preventDefault();$("entryOptions").open=true;$("subError").textContent="Add at least one named subtask.";return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;delete editing.autoSub;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else{d[editing.id]=true;if(!wasDone)editing.subOpen=false}}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
 $("eDuplicate").onclick=()=>{if(!editing||adding)return;const copy={...editing,id:uid(),name:$("eN").value.trim()+" (copy)",url:$("eU").value,note:$("eT").value,wiki:$("eW").value,subs:$("eMulti").checked?draftSubs.map(s=>({...s,id:uid()})):[],subOpen:false};const target=$("eL").value;$("dlgE").close();openEdit(target,copy,true)};
 $("eC").onclick=()=>$("dlgE").close();
+$("firstTask").insertAdjacentHTML("afterbegin",ICO(UI_ICONS.all));
+$("addFirstTask").onclick=()=>openNewEntry("daily");
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN").reportValidity();return}$("eW").value=autoWiki(n);$("eW").dispatchEvent(new Event("input",{bubbles:true}));$("eW").focus()};
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);$("edit").setAttribute("aria-pressed",String(on));$("manageLabel").textContent=on?"Done":"Manage entries";$("edit").title=on?"Done editing":"Manage all checklist entries";$("manageIcon").setAttribute("d",on?"M5 12l4 4L19 6":"M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2");if(!on)SEL.clear();render()};
 $("tundo").onclick=()=>{if(vacationActive()||!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UNDO.p);ROOT.current=ROOT.profiles[UNDO.cur]?UNDO.cur:Object.keys(ROOT.profiles)[0];UNDO=null;pick();save();fillProf();render();$("toast").classList.remove("show")};
@@ -490,7 +521,7 @@ function fillProf(){
   $("bell").classList.toggle("on",!!ROOT.notif);
   m.innerHTML='<div class="mh">Character settings</div>';
   ids.forEach(id=>{const p=ROOT.profiles[id],cur=id===ROOT.current,r=document.createElement("div");r.className="mi"+(cur?" cur":"");
-    r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
+    r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" data-destructive title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
     r.querySelector(".mr").onclick=()=>openProf("ren",id);const d=r.querySelector(".md");if(d)d.onclick=()=>delProf(id);m.appendChild(r)});
   const add=document.createElement("button");add.className="mnew";add.textContent="＋ Add character";add.onclick=()=>openProf("new");m.appendChild(add);
   const sm=$("switchMenu");
@@ -518,16 +549,47 @@ let navPref=null, drawerOpen=false, quickOpen=false, personalView="";
 try{navPref=localStorage.getItem("rschecklist-sidebar")}catch(e){}
 
 function navExpanded(){return mobileNav.matches?drawerOpen:navPref===null?!tabletNav.matches:navPref==="open"}
-function syncNav(){const open=navExpanded();document.body.classList.toggle("nav-expanded",open);document.body.classList.toggle("nav-mobile",mobileNav.matches);$("mnu").setAttribute("aria-expanded",String(open));$("sideBackdrop").hidden=!(mobileNav.matches&&open);$("tb").inert=mobileNav.matches&&!open;}
+function syncNav(){hideSidebarTooltip();const open=navExpanded();document.body.classList.toggle("nav-expanded",open);document.body.classList.toggle("nav-mobile",mobileNav.matches);$("mnu").setAttribute("aria-expanded",String(open));$("sideBackdrop").hidden=!(mobileNav.matches&&open);$("tb").inert=mobileNav.matches&&!open;}
+let tooltipControl=null,tooltipTitle="";
+function hideSidebarTooltip(){
+  if(tooltipControl&&tooltipTitle&&!tooltipControl.hasAttribute("title"))tooltipControl.title=tooltipTitle;
+  tooltipControl=null;
+  $("sidebarTooltip").hidden=true;
+}
+function showSidebarTooltip(control){
+  if(mobileNav.matches||navExpanded()||tooltipControl===control)return;
+  hideSidebarTooltip();
+  const label=control.getAttribute("aria-label")||control.title;
+  if(!label)return;
+  tooltipControl=control;
+  tooltipTitle=control.title;
+  control.removeAttribute("title");
+  const tooltip=$("sidebarTooltip"),rect=control.getBoundingClientRect();
+  tooltip.textContent=label;
+  tooltip.style.left=`${rect.right+8}px`;
+  tooltip.hidden=false;
+  tooltip.style.top=`${Math.max(4,Math.min(rect.top+(rect.height-tooltip.offsetHeight)/2,innerHeight-tooltip.offsetHeight-4))}px`;
+}
+for(const control of $("tb").querySelectorAll("button[title],a[title]")){
+  if(control.closest(".cmenu"))continue;
+  if(!control.hasAttribute("aria-label"))control.setAttribute("aria-label",control.title);
+  control.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")showSidebarTooltip(control)});
+  control.addEventListener("pointerleave",()=>{if(tooltipControl===control&&!control.matches(":focus-visible"))hideSidebarTooltip()});
+  control.addEventListener("focus",()=>{if(control.matches(":focus-visible"))showSidebarTooltip(control)});
+  control.addEventListener("blur",()=>{if(tooltipControl===control)hideSidebarTooltip()});
+}
+$("tb").addEventListener("scroll",hideSidebarTooltip);
+$("tb").addEventListener("click",hideSidebarTooltip);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideSidebarTooltip()});
 function closeDrawer(){if(mobileNav.matches){drawerOpen=false;syncNav()}}
 $("mnu").onclick=()=>{closeMenu();if(mobileNav.matches)drawerOpen=!drawerOpen;else{navPref=navExpanded()?"closed":"open";try{localStorage.setItem("rschecklist-sidebar",navPref)}catch(e){}}syncNav()};
 $("sideBackdrop").onclick=()=>{closeMenu();closeDrawer();$("mnu").focus()};
 mobileNav.addEventListener("change",()=>{drawerOpen=false;closeMenu();syncNav()});tabletNav.addEventListener("change",syncNav);
-addEventListener("resize",closeMenu);
+addEventListener("resize",()=>{hideSidebarTooltip();closeMenu()});
 $("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","charSwitch"].includes(b.id))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!document.querySelector("dialog[open]")){closeDrawer();$("mnu").focus()}});
 document.querySelector("[data-view=all]").onclick=()=>{
-  quickOpen=false;personalView="";Q="";$("q").value="";
+  quickOpen=false;personalView="";Q="";
   render();
 };
 const PATCH_FEED="https://raw.githubusercontent.com/ozvault/ozvault.github.io/main/latest-patch-notes.json";
@@ -567,9 +629,8 @@ function syncQuick(){
   syncPersonal();
   drawLinks();
   $("quickNav").classList.toggle("on",quickOpen);$("quickNav").setAttribute("aria-pressed",String(quickOpen));
-  document.querySelector(".searchwrap").hidden=true;
 }
-$("quickNav").onclick=()=>{if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";personalView="";quickOpen=true;render()};
+$("quickNav").onclick=()=>{if(document.body.classList.contains("edit"))$("edit").click();Q="";personalView="";quickOpen=true;render()};
 $("sideHidden").onchange=e=>{Object.keys(CYCLES).forEach(k=>S.showHidden[k]=e.target.checked);save();render()};
 $("sideDone").onchange=e=>{ROOT.hideDone=e.target.checked;save();render()};
 function syncSidebar(){
@@ -621,7 +682,6 @@ $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTas
 $("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap(L.length===1?"Entry deleted":L.length+" entries deleted");
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});SEL.clear();save();render()};
 $("bClr").onclick=()=>{SEL.clear();render()};
-$("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();render()};
 $("bell").onclick=async()=>{if(ROOT.notif){ROOT.notif=false}else{
   if(!("Notification" in window)){showNotice("This browser doesn’t support notifications.");return}
   let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();
@@ -657,15 +717,15 @@ $("searchReset").onclick=()=>{
     ROOT.hideDone=false;
     save();
   }
-  $("clearSearch").click();
+  clearSearch();
   $("paletteOpen").focus();
 };
-$("clearSearch").onclick=()=>{$("q").value="";Q="";render()};
+function clearSearch(){Q="";render()}
 document.addEventListener("keydown",e=>{if(quickOpen||personalView||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open]"))return;if(e.key==="/"){e.preventDefault();$("paletteOpen").click()}if(e.key.toLowerCase()==="e"&&!e.repeat){e.preventDefault();$("edit").click()}});
 for(const b of document.querySelectorAll("[data-view]"))b.querySelector(".sideicon").innerHTML=ICO(UI_ICONS[b.dataset.view]);
 const sidePaths={cloudAuthBtn:'<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-2 5 5 0 0 0 0 10z"/>',runePixels:'<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>'};for(const [id,path] of Object.entries(sidePaths))$(id).querySelector(".sideicon").innerHTML=ICO(path);
 function vaultData(){if(typeof S.notes!=="string")S.notes="";return S;}
-function openPersonal(view){if(document.body.classList.contains("edit"))$("edit").click();Q="";$("q").value="";quickOpen=false;personalView=view;render();closeDrawer()}
+function openPersonal(view){if(document.body.classList.contains("edit"))$("edit").click();Q="";quickOpen=false;personalView=view;render();closeDrawer()}
 $("vacationNav").onclick=()=>openPersonal("vacation");
 $("vacationManage").onclick=()=>{
   openPersonal("vacation");
@@ -708,7 +768,7 @@ function bmSay(t){$("bmStatus").textContent=t}
 function bmMove(x,j){if(ROOT!==bmRoot)return;const a=links(),i=a.indexOf(x);if(i<0||j<0||j>=a.length||i===j)return;a.splice(i,1);a.splice(j,0,x);save();drawLinks();drawManager();bmSay(x.name+" moved to position "+(j+1));bmList.querySelectorAll(".bm-grip")[j]?.focus({preventScroll:true})}
 function bmStop(e,cancel=false){const d=bmDrag;if(!d||e.pointerId!==d.id)return;bmDrag=null;d.handle.releasePointerCapture?.(e.pointerId);bmList.querySelectorAll(".bm-target,.bm-dragging").forEach(r=>r.classList.remove("bm-target","bm-dragging"));if(!cancel&&d.to!==d.from)bmMove(d.x,d.to)}
 function bmHandle(handle,x,i,row){handle.onkeydown=e=>{if(e.altKey&&["ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();bmMove(x,i+(e.key==="ArrowUp"?-1:1))}};handle.onpointerdown=e=>{if(e.button!==0||bmEdit!==undefined)return;e.preventDefault();handle.focus();handle.setPointerCapture(e.pointerId);bmDrag={id:e.pointerId,x,from:i,to:i,handle};row.classList.add("bm-dragging")};handle.onpointermove=e=>{if(!bmDrag||bmDrag.id!==e.pointerId)return;const bounds=bmList.getBoundingClientRect();if(e.clientY<bounds.top+32)bmList.scrollTop-=16;else if(e.clientY>bounds.bottom-32)bmList.scrollTop+=16;const rows=[...bmList.querySelectorAll(".bm-item")];let j=rows.findIndex(r=>e.clientY<r.getBoundingClientRect().bottom);if(j<0)j=rows.length-1;bmDrag.to=j;rows.forEach((r,k)=>r.classList.toggle("bm-target",k===j&&j!==i))};handle.onpointerup=e=>bmStop(e);handle.onpointercancel=e=>bmStop(e,true);handle.onlostpointercapture=e=>bmStop(e,true)}
-function bmForm(x){const form=document.createElement("form");form.className="bm-form";form.innerHTML='<label>Name<input name="name" type="text" required maxlength="120"></label><label>Website URL<input name="url" type="url" required></label><div class="bm-buttons"><button type="button" data-delete>Delete</button><span></span><button type="button" data-cancel>Cancel</button><button type="submit">Save link</button></div><div class="bm-error" role="alert"></div>';form.elements.name.value=x?.name||"";form.elements.url.value=x?.url||"";const del=form.querySelector("[data-delete]");del.hidden=!x;del.onclick=async()=>{if(await askConfirm("Delete this link?")&&ROOT===bmRoot&&links().includes(x)){ROOT.quickLinks=links().filter(y=>y!==x);bmEdit=undefined;save();drawLinks();drawManager();bmSay("Link deleted")}};form.querySelector("[data-cancel]").onclick=()=>{bmEdit=undefined;drawManager()};form.onsubmit=e=>{e.preventDefault();if(ROOT!==bmRoot)return;const name=form.elements.name.value.trim(),url=safeURL(form.elements.url.value);if(!name||!url){form.querySelector(".bm-error").textContent="Enter a name and an HTTP or HTTPS URL.";return}if(x){if(!links().includes(x))return;Object.assign(x,{name,url})}else links().push({id:uid(),name,url});bmEdit=undefined;save();drawLinks();drawManager();bmSay("Link saved")};return form}
+function bmForm(x){const form=document.createElement("form");form.className="bm-form";form.innerHTML='<label>Name<input name="name" type="text" required maxlength="120"></label><label>Website URL<input name="url" type="url" required></label><div class="bm-buttons"><span></span><button type="button" data-cancel>Cancel</button><button type="submit">Save link</button><button type="button" data-delete data-destructive>Delete</button></div><div class="bm-error" role="alert"></div>';form.elements.name.value=x?.name||"";form.elements.url.value=x?.url||"";const del=form.querySelector("[data-delete]");del.hidden=!x;del.onclick=async()=>{if(await askConfirm("Delete this link?")&&ROOT===bmRoot&&links().includes(x)){ROOT.quickLinks=links().filter(y=>y!==x);bmEdit=undefined;save();drawLinks();drawManager();bmSay("Link deleted")}};form.querySelector("[data-cancel]").onclick=()=>{bmEdit=undefined;drawManager()};form.onsubmit=e=>{e.preventDefault();if(ROOT!==bmRoot)return;const name=form.elements.name.value.trim(),url=safeURL(form.elements.url.value);if(!name||!url){form.querySelector(".bm-error").textContent="Enter a name and an HTTP or HTTPS URL.";return}if(x){if(!links().includes(x))return;Object.assign(x,{name,url})}else links().push({id:uid(),name,url});bmEdit=undefined;save();drawLinks();drawManager();bmSay("Link saved")};return form}
 function drawManager(){bmList.replaceChildren();links().forEach((x,i)=>{const row=document.createElement("div");row.className="bm-item";const head=document.createElement("div");head.className="bm-row";const grip=document.createElement("button");grip.type="button";grip.className="bm-grip";grip.textContent="⠿";grip.setAttribute("aria-label","Reorder "+x.name+". Alt plus Up or Down.");grip.disabled=bmEdit!==undefined;bmHandle(grip,x,i,row);const select=document.createElement("button");select.type="button";select.className="bm-select";select.setAttribute("aria-expanded",String(bmEdit===x));const u=safeURL(x.url);select.innerHTML=`<span class="quick-icon"><span>${esc(String(x.name).slice(0,2))}</span></span><span class="quick-copy"><strong>${esc(x.name)}</strong><small>${esc(u?new URL(u).hostname:"")}</small></span><span aria-hidden="true">${bmEdit===x?"⌄":"›"}</span>`;if(u){const img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";img.onerror=()=>img.hidden=true;img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(new URL(u).hostname)+"&sz=64";select.querySelector(".quick-icon").append(img)}select.onclick=()=>{bmEdit=bmEdit===x?undefined:x;drawManager();bmList.querySelector(".bm-form input")?.focus()};head.append(grip,select);row.append(head);if(bmEdit===x)row.append(bmForm(x));bmList.append(row)});if(bmEdit===null)bmList.append(bmForm(null));$("linkAdd").hidden=bmEdit===null}
 $("linkManage").onclick=()=>{bmRoot=ROOT;bmEdit=undefined;bmSay("");drawManager();bm.showModal()};$("linkCancel").onclick=()=>bm.close();$("linkAdd").onclick=()=>{bmEdit=null;drawManager();bmList.querySelector(".bm-form input")?.focus()};bm.addEventListener("close",()=>{bmEdit=undefined;bmDrag=null;bmRoot=null});
 function actionClose(){ $("actionMenu").hidden=true;$("actionToggle").setAttribute("aria-expanded","false") }
@@ -718,7 +778,7 @@ function syncQuickActions(){
   $("quickActions").hidden=!show;
   if(!show)actionClose();
 }
-$("actionToggle").onclick=()=>{const open=$("actionMenu").hidden;$("actionMenu").hidden=!open;$("actionToggle").setAttribute("aria-expanded",String(open))};document.addEventListener("click",e=>{if(!$("quickActions").contains(e.target))actionClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")actionClose()});$("actionMenu").onclick=e=>{const a=e.target.closest("[data-action]")?.dataset.action;if(!a)return;actionClose();if(a==="notes"){newNote()}else if(a==="links"){$("quickNav").click();closeDrawer()}else if(a==="add"){document.querySelector('[data-view="all"]').click();openEdit("daily",{id:uid(),name:"",hidden:false},true)}else{$("paletteOpen").click();if(a==="wiki"){$("palQuery").value="wiki ";$("palQuery").dispatchEvent(new Event("input"))}}};
+$("actionToggle").onclick=()=>{const open=$("actionMenu").hidden;$("actionMenu").hidden=!open;$("actionToggle").setAttribute("aria-expanded",String(open))};document.addEventListener("click",e=>{if(!$("quickActions").contains(e.target))actionClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")actionClose()});$("actionMenu").onclick=e=>{const a=e.target.closest("[data-action]")?.dataset.action;if(!a)return;actionClose();if(a==="notes"){newNote()}else if(a==="links"){$("quickNav").click();closeDrawer()}else if(a==="add"){document.querySelector('[data-view="all"]').click();openNewEntry("daily")}else{$("paletteOpen").click();if(a==="wiki"){$("palQuery").value="wiki ";$("palQuery").dispatchEvent(new Event("input"))}}};
 load();buildSwatches();buildBtnOpts();applyTheme();checkResets();RS=[];fillProf();render();setInterval(tick,1000);
 
 // Dismiss modal dialogs only when a pointer gesture starts and ends outside.
@@ -743,7 +803,7 @@ window.rsConfirm=askConfirm;
  try{recent=JSON.parse(localStorage.getItem("ozvault-palette-recent")||"[]");if(!Array.isArray(recent))recent=[]}catch(e){}
  if(/Mac|iPhone|iPad/.test(navigator.platform))$("paletteOpen").querySelector("kbd").textContent="⌘ K";
  const nav=()=>{document.querySelector('[data-view="all"]').click();closeDrawer()};
- const jump=(k,t,sub)=>{nav();Q=t.name.toLowerCase();$("q").value=t.name;render();const row=[...document.querySelectorAll(`#app section[data-k="${k}"] li[data-task-id]`)].find(el=>el.dataset.taskId===String(t.id));if(row){row.scrollIntoView({block:"center"});const target=sub?[...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]:row.querySelector(".dc");if(target&&!target.disabled)target.focus({preventScroll:true});row.classList.add("pal-highlight");setTimeout(()=>row.classList.remove("pal-highlight"),1800)}};
+ const jump=(k,t,sub)=>{nav();Q=t.name;render();const row=[...document.querySelectorAll(`#app section[data-k="${k}"] li[data-task-id]`)].find(el=>el.dataset.taskId===String(t.id));if(row){row.scrollIntoView({block:"center"});const target=sub?[...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]:row.querySelector(".dc");if(target&&!target.disabled)target.focus({preventScroll:true});row.classList.add("pal-highlight");setTimeout(()=>row.classList.remove("pal-highlight"),1800)}};
  function commands(){const out=[];const add=(id,name,group,run,extra="",icon="›")=>out.push({id,name,group,run,extra,icon});
  add("nav:all","Tracker","Navigation",nav,"all checklist","▦");
  add("notes","Notes","My Vault",()=>{activeNote=null;openPersonal("notes")},"notes personal","✎");
@@ -753,7 +813,7 @@ window.rsConfirm=askConfirm;
  add("links","Quick Links","Navigation",()=>{$("quickNav").click();closeDrawer()},"bookmarks websites","↗");
  for(const x of links()){const u=safeURL(x.url);if(u)add("link:"+x.id,x.name,"Quick Links",()=>window.open(u,"_blank","noopener,noreferrer"),u,"↗")}
  for(const k of Object.keys(CYCLES)){
- if(!vacationActive())add("new:"+k,"Add entry · "+CYCLES[k].title,"Actions",()=>{nav();openEdit(k,{id:uid(),name:"",hidden:false},true)},"new task create","+");
+ if(!vacationActive())add("new:"+k,"Add entry · "+CYCLES[k].title,"Actions",()=>{nav();openNewEntry(k)},"new task create","+");
  for(const t of S.tasks[k]){const group=CYCLES[k].title+(S.done[k][t.id]?" · Completed":"")+(t.hidden?" · Hidden":"")+(t.skipped?" · Skipped":"");add("task:"+k+":"+t.id,t.name,group,()=>jump(k,t),t.note||"","☑");for(const sub of subs(t))add("sub:"+k+":"+t.id+":"+sub.id,sub.name,group+" · "+t.name,()=>jump(k,t,sub),sub.note||"","☑");}}
  for(const [id,p] of Object.entries(ROOT.profiles))add("char:"+id,p.name,"Switch character"+(id===ROOT.current?" · Current":""),()=>{nav();switchProf(id)},"profile account","◎");
  add("newchar","Add character","Actions",()=>openProf("new"),"profile","+");
