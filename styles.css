@@ -335,7 +335,8 @@ body:not(.nav-expanded) .character-row{flex-direction:column;width:100%}
 
 body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 #switchMenu .sw{display:block;width:100%}
-#trackerToolbar #vbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--text);background:var(--surface);border-color:var(--line)}
+#trackerToolbar :is(#vbtn,#edit){color:var(--text);background:var(--surface);border-color:var(--line)}
+#trackerToolbar #vbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 #trackerToolbar #vbtn svg{width:17px;height:17px;flex:none}
 #trackerToolbar #vbtn:hover,#trackerToolbar #vbtn[aria-expanded=true],#dlg :is(#copy,#go,#close):hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 #trackerToolbar #vbtn.on{color:var(--accent)}
@@ -360,7 +361,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 body:not(.nav-expanded) #tb.sidebar #charSwitch{width:100%;flex:auto}
 
 /* Global entry management */
-#trackerToolbar #edit{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--text)}
+#trackerToolbar #edit{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #trackerToolbar #edit:hover:not(:disabled){color:var(--accent)}
 #trackerToolbar #edit svg{width:18px;height:18px;flex:none}
 #trackerToolbar #edit.on{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
@@ -379,8 +380,7 @@ body:not(.nav-expanded) .sidebar-credit{display:none}
 
 /* Compact character controls */
 #tb.sidebar .character-group .character-row{flex-direction:row;align-items:center;gap:5px}
-#singleCharacter{display:flex;align-items:center;gap:4px;flex:1;min-width:0;padding-inline-start:8px;font-size:14px}
-#singleCharacterName{min-width:0;overflow-wrap:anywhere}
+#singleCharacter{flex:1;min-width:0;padding-inline-start:8px;font-size:14px;overflow-wrap:anywhere}
 #tb.sidebar #charRename{color:var(--muted)}
 #tb.sidebar #charRename:hover,#tb.sidebar #charRename:focus-visible{color:var(--accent)}
 #tb.sidebar .character-row #charSwitch{display:flex;flex:1;width:auto;min-width:0;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
@@ -388,7 +388,7 @@ body:not(.nav-expanded) .sidebar-credit{display:none}
 #tb.sidebar .character-row #pbtn{flex:0 0 34px;width:34px;justify-content:center;border:1px solid var(--line);border-radius:8px}
 body:not(.nav-expanded) #tb.sidebar .character-group .character-row{flex-direction:column}
 body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch,body:not(.nav-expanded) #tb.sidebar .character-row #pbtn{width:100%;flex:auto;justify-content:center;padding:6px}
-body:not(.nav-expanded) #singleCharacter{display:none}
+body:not(.nav-expanded) #tb.sidebar :is(#singleCharacter,#charRename){display:none}
 
 /* Active character selector */
 body.nav-expanded #tb.sidebar .character-row #charSwitch{display:flex;flex:1 1 0;min-width:0;gap:4px;color:var(--text)}
@@ -507,6 +507,10 @@ body.edit #app .entry-action-label{display:inline;font-size:12px}
   color:var(--accent)!important;
   border-color:var(--accent)!important;
   background:color-mix(in srgb,var(--accent) 10%,var(--card))!important;
+}
+:root[data-theme="light"] #trackerToolbar #edit:disabled{
+  opacity:1;
+  border-style:dashed;
 }
 #tb.sidebar{background:var(--sidebar)}
 #app>section,dialog{border-radius:8px;box-shadow:none}

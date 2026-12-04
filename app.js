@@ -447,9 +447,10 @@ function fillProf(){
   rp.hidden=unnamed;if(unnamed)rp.removeAttribute("href");else rp.href=runePixelsUrl(name);
   rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;
-  const switchButton=$("charSwitch");
-  $("pname").textContent=$("singleCharacterName").textContent=name;
-  $("singleCharacter").hidden=many;
+  const switchButton=$("charSwitch"),singleCharacter=$("singleCharacter");
+  $("pname").textContent=singleCharacter.textContent=name;
+  singleCharacter.hidden=many;
+  $("charRename").hidden=many;
   switchButton.hidden=!many;
   switchButton.title="Switch character: "+name;
   switchButton.setAttribute("aria-label",switchButton.title);
