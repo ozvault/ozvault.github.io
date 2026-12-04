@@ -191,7 +191,7 @@ function render(){
     matches+=shown.length;if((Q&&!shown.length)||(!Q&&!editMode&&sectionView!=="all"&&sectionView!==k))sec.hidden=true;app.appendChild(sec)}
   if(Q&&!matches){const empty=document.createElement("div");empty.className="search-empty";empty.innerHTML=`${ICO('<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 8l4 4m0-4-4 4"/>')}<strong>No matching entries</strong><p>Try searching for a different entry.</p><button type="button">Clear search</button>`;empty.querySelector("button").onclick=()=>$("clearSearch").click();app.appendChild(empty)}
   POP=null;TICK=null;
-  document.title=(REM?"("+REM+") ":"✓ ")+"OzVault";
+  document.title="OzVault";
   updateBulk();tick()}
 
 function tick(){
