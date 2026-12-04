@@ -465,6 +465,8 @@ html{scrollbar-gutter:stable;scrollbar-color:var(--muted) transparent;scrollbar-
 body.compact #app li:not(.empty-state){align-items:flex-start;gap:6px;user-select:none}
 body.compact #app li>.dc,body.compact #app li>.sc{flex:none;margin:4px 0 0}
 body.compact #app li>.a{box-sizing:border-box;width:26px;height:26px;flex:0 0 26px;padding:3px;align-items:center;justify-content:center}
+body.compact:not(.edit):not(.no-wk) #app li>.wk,
+body.compact:not(.edit):not(.no-hd) #app li>.hd{display:inline-flex}
 body.compact #app li>.a:not(.ed):not(.ph){vertical-align:top}
 body.compact #app li>.n{padding-top:3px;min-width:0}
 #app li.hid{opacity:1} #app li.hid>.n{opacity:.82} #app li.done .n>b{color:var(--muted)}
