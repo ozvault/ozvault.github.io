@@ -32,7 +32,7 @@ async function flush(){
 }
 const card = document.getElementById("accountCard"), menuBtn = document.getElementById("cloudMenuBtn"), signOut = document.getElementById("cloudSignOut");
 function status(state, detail="", retry=null) {
-  const labels={local:"Saved on this device",pending:"Syncing…",ok:"Synced just now",offline:"Offline · saved on this device",error:"Sync failed · saved on this device",paused:"Sync paused · saved on this device"};
+  const labels={local:"Saved on this device",pending:"Syncing…",checking:"Checking for updates…",ok:"Synced just now",offline:"Offline · saved on this device",error:"Sync failed · saved on this device",paused:"Sync paused · saved on this device"};
   if(state==="ok")lastSync=new Date();
   statusEl.textContent=labels[state];
   statusEl.dataset.state=card.dataset.state=state;
@@ -51,7 +51,7 @@ function retrySync(){
   clearTimeout(saveTimer);
   if(!syncReady)handleSession({user:activeUser});
   else if(pending)flush();
-  else if(canRefresh()&&!refreshing){status("pending");refreshCloud();}
+  else refreshCloud();
 }
 function localSnapshot() { return window.RSChecklist.getRoot(); }
 function showAccount(user) {
@@ -87,7 +87,7 @@ async function loadOrMigrate(user) {
     const localTime=Number(readKey("rschecklist-v2.modified"))||0;
     if(localTime>=Date.parse(data.updated_at||0)){syncReady=true;pending=true;await flush();return;}
     // Both copies may contain edits. Keep a recoverable local snapshot and require a choice.
-    const keep=await window.rsConfirm("Both your local and cloud checklists may have changed. Keep this device’s checklist and replace the cloud copy? Cancel loads the cloud copy. A local backup is retained.");
+    const keep=await window.rsConfirm("Both checklists may have changed. Choose which copy to keep. A backup of this device’s checklist is retained.","Keep this device’s copy","Load cloud copy");
     if(activeUser?.id!==user.id)return;
     try{localStorage.setItem("rschecklist-v2.pre-cloud-backup",JSON.stringify(localSnapshot()))}catch(_){}
     if(keep){syncReady=true;pending=true;await flush();return;}
@@ -104,7 +104,7 @@ async function loadOrMigrate(user) {
     status("ok","Cloud checklist loaded");
   } else {
     // First sign-in: move the existing local checklist into this Discord account.
-    if(readKey(ownerKey)&&!sameOwner&&!(await window.rsConfirm("Copy this device’s checklist into the new Discord account? Cancel leaves cloud sync disconnected."))){if(activeUser?.id===user.id){loadedUser=null;status("paused");}return;}
+    if(readKey(ownerKey)&&!sameOwner&&!(await window.rsConfirm("Copy this device’s checklist into the new Discord account? Cancel leaves cloud sync disconnected.","Copy checklist"))){if(activeUser?.id===user.id){loadedUser=null;status("paused");}return;}
     if(activeUser?.id!==user.id)return;
     await uploadCurrent(user.id);
     if(activeUser?.id!==user.id)return;
@@ -118,13 +118,15 @@ function canRefresh(){return activeUser&&syncReady&&!pending&&!uploading&&!synci
 async function refreshCloud(){
   if(refreshing||!canRefresh())return;
   const id=activeUser.id, start=revision;refreshing=true;
+  const previous={state:statusEl.dataset.state,text:statusEl.textContent,title:statusEl.title,retry:retryAction};
+  status("checking");
   try{
     const {data,error}=await supabase.from(TABLE).select("data, updated_at").eq("user_id",id).maybeSingle();
     if(error)throw error;
     if(activeUser?.id!==id||revision!==start||!canRefresh())return;
     if(!data?.data){status("error","Could not find the cloud checklist",retrySync);return;}
     if(data.updated_at===remoteVersion){
-      if(statusEl.dataset.state!=="ok")status("ok");
+      if(previous.state!=="ok")status("ok");
       return;
     }
     // Older server snapshots must not replace a just-uploaded local snapshot.
@@ -134,7 +136,16 @@ async function refreshCloud(){
     try{window.RSChecklist.setRoot(data.data);remoteVersion=data.updated_at;}finally{syncing=false;}
     status("ok","Cloud changes loaded");
   }catch(e){console.error(e);if(activeUser?.id===id&&!pending&&!uploading)status("error","Could not refresh cloud data",retrySync);}
-  finally{refreshing=false;}
+  finally{
+    refreshing=false;
+    if(activeUser?.id===id&&statusEl.dataset.state==="checking"){
+      statusEl.dataset.state=card.dataset.state=previous.state;
+      statusEl.textContent=previous.text;
+      statusEl.title=previous.title;
+      retryAction=previous.retry;
+      retryButton.hidden=!retryAction;
+    }
+  }
 }
 
 async function handleSession(session) {
