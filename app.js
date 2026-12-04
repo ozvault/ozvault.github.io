@@ -64,7 +64,12 @@ function applyTheme(){const t=ROOT.theme||"dark";document.documentElement.datase
   document.querySelectorAll(".swb").forEach(b=>{b.style.background=ACC[b.dataset.ac][light?1:0];b.classList.toggle("on",!custom&&b.dataset.ac===name)})}
 function buildSwatches(){const r=$("acRow");r.innerHTML="";for(const k of ["gold","blue","green","red","purple","teal"]){const b=document.createElement("button");b.className="swb";b.dataset.ac=k;b.title=k[0].toUpperCase()+k.slice(1);b.setAttribute("aria-label",b.title+" accent");r.appendChild(b)}
   const c=document.createElement("input");c.type="color";c.id="acCustom";c.value="#f2b84b";c.title="Custom colour";c.setAttribute("aria-label","Custom accent colour");
-  c.oninput=()=>{ROOT.accent=c.value;save();applyTheme()};r.appendChild(c)}
+  c.oninput=()=>{ROOT.accent=c.value;save();applyTheme()};
+  const picker=document.createElement("span");
+  picker.className="accent-picker";
+  picker.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 7 5 5M9 10l6.5-6.5a2.8 2.8 0 0 1 4 4L13 14l-4-4Z"/><path d="m10 11-6 6v3h3l6-6"/></svg>';
+  picker.appendChild(c);
+  r.appendChild(picker)}
 function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/86400);s%=86400;
   const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,"0");
   return d?d+"d "+p(h)+"h":h?p(h)+"h "+p(m)+"m":p(m)+"m "+p(x)+"s"}
