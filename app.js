@@ -63,7 +63,7 @@ function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT));localStorage.setItem(KEY+".modified",String(Date.now()))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
-  for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.tasks[k].forEach(t=>{if(t.skipped)t.skipped=false});S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
+  for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
   if(ch)save();return ch}
 function streakOf(k){return S.streak[k]||(S.streak[k]={n:0,best:0,last:0,p:null})}
 const UTC_DAY=864e5;
@@ -145,9 +145,9 @@ function celebrate(sec){
 }
 const mobileTouch=matchMedia("(pointer: coarse)");
 function canSwipe(){return mobileTouch.matches&&navigator.maxTouchPoints>0&&ROOT.swipeActions!==false}
-function bindSwipe(li,onRight,onLeft){
+function bindSwipe(li,onRight){
   let start=null;
-  const clear=()=>{start=null;li.classList.remove('swipe-right','swipe-left');li.style.removeProperty('--swipe-x')};
+  const clear=()=>{start=null;li.classList.remove('swipe-right');li.style.removeProperty('--swipe-x')};
   li.addEventListener('touchstart',e=>{
     clear();if(!canSwipe()||document.body.classList.contains('edit')||e.touches.length!==1||e.target.closest('button,input,a,.info'))return;
     const t=e.touches[0];start={x:t.clientX,y:t.clientY,id:t.identifier,locked:false};
@@ -158,8 +158,8 @@ function bindSwipe(li,onRight,onLeft){
     if(!start.locked){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){clear();return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;start.locked=true}
     if(dx<0){clear();return}
     if(e.cancelable)e.preventDefault();
-    li.classList.toggle('swipe-right',dx>0);li.classList.toggle('swipe-left',dx<0);
-    li.style.setProperty('--swipe-x',Math.max(-75,Math.min(75,dx))+'px');
+    li.classList.toggle('swipe-right',dx>0);
+    li.style.setProperty('--swipe-x',Math.min(75,dx)+'px');
   },{passive:false});
   li.addEventListener('touchcancel',clear,{passive:true});
   li.addEventListener('touchend',e=>{
@@ -168,7 +168,7 @@ function bindSwipe(li,onRight,onLeft){
     const valid=start.locked&&Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.5;clear();
     if(!valid||dx<0||!canSwipe()||document.body.classList.contains('edit'))return;
     if(e.cancelable)e.preventDefault();
-    if((dx>0?onRight:onLeft)()){try{navigator.vibrate?.(18)}catch(_){}}
+    if(onRight()){try{navigator.vibrate?.(18)}catch(_){}}
   },{passive:false});
 }
 
@@ -203,7 +203,7 @@ function render(){
   streakPanel.innerHTML=`<div class="tracker-streak-values"></div>`;app.appendChild(streakPanel);
   for(const k in CYCLES){
     const sec=document.createElement("section");
-    const all=S.tasks[k],done=S.done[k],vis=all.filter(t=>!t.hidden&&!t.skipped);
+    const all=S.tasks[k],done=S.done[k],vis=all.filter(t=>!t.hidden);
     const hn=all.filter(t=>t.hidden).length,shown=[],show=!!S.showHidden[k];
     const cnt=vis.filter(t=>done[t.id]).length,complete=vis.length>0&&cnt===vis.length;
     if(syncStreak(k,vis))save();
@@ -229,21 +229,21 @@ function render(){
     if(TICK&&TICK.k===k){sec.classList.add("tk");const bi=sec.querySelector(".bar i");if(bi)bi.style.setProperty("--from",(vis.length?Math.max(0,cnt-1)/vis.length*100:0)+"%")}
     all.map((t,i)=>[t,i]).sort((a,b)=>rankOf(k,a[0])-rankOf(k,b[0])||a[1]-b[1]).map(x=>x[0]).forEach(t=>{
       if(t.hidden&&!show&&!editMode&&!Q)return;
-      if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q&&!editMode)return;
+      if(ROOT.hideDone&&done[t.id]&&!Q&&!editMode)return;
       if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(query))return;shown.push(t);
-      const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
-      const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",sk?"skp":"",t.pinned?"pinned":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
+      const isDone=!!done[t.id];
+      const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
       if(TICK&&TICK.id===t.id)li.classList.add("just");
       const checkboxId=`task-done-${++taskNumber}`;
-      const hasSubtasks=subs(t).length>0,canTapName=!hasSubtasks&&!editMode&&!locked&&!sk;
+      const hasSubtasks=subs(t).length>0,canTapName=!hasSubtasks&&!editMode&&!locked;
       const label=canTapName?`<label class="task-name-toggle" for="${checkboxId}">${esc(t.name)}</label>`:hasSubtasks?"":esc(t.name);
       const entryLink=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`:"";
-      li.innerHTML=`<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(t.name)} complete" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}${entryLink}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
+      li.innerHTML=`<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(t.name)} complete" ${isDone?"checked":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}${entryLink}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
         <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}<span class="entry-action-label">${t.hidden?"Unhide":"Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
       const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
-      if(!locked)bindSwipe(li,()=>{if(t.skipped||done[t.id])return false;setDone(true);return true},()=>false);
+      if(!locked)bindSwipe(li,()=>{if(done[t.id])return false;setDone(true);return true});
       const inf=li.querySelector(".info");if(inf)inf.onclick=()=>li.classList.toggle("open");
       li.querySelector(".hd").onclick=()=>{t.hidden=!t.hidden;save();render()};
       li.querySelector(".en").onclick=()=>openEdit(k,t);
@@ -261,7 +261,7 @@ function render(){
         toggle.onclick=()=>{if(Q)return;t.subOpen=!expanded;save();render()};
         li.querySelector(".n>b").prepend(toggle);
         const panel=document.createElement("div");panel.className="subpanel";panel.hidden=!expanded;
-        for(const sub of subs(t)){const row=document.createElement("button");row.type="button";row.className="subitem";row.disabled=sk;row.setAttribute("aria-pressed",String(!!done[sub.id]));row.innerHTML=`<span>${esc(sub.name)}</span>${sub.note?`<small>${esc(sub.note)}</small>`:""}`;
+        for(const sub of subs(t)){const row=document.createElement("button");row.type="button";row.className="subitem";row.setAttribute("aria-pressed",String(!!done[sub.id]));row.innerHTML=`<span>${esc(sub.name)}</span>${sub.note?`<small>${esc(sub.note)}</small>`:""}`;
           row.onclick=()=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(done[sub.id])delete done[sub.id];else done[sub.id]=true;if(subCount(t,done)===subs(t).length){done[t.id]=true;t.subOpen=false}else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render();if(row.isConnected===false){const next=document.querySelector(`[data-sub-id="${CSS.escape(sub.id)}"]`);if(next&&!next.closest("[hidden]"))next.focus({preventScroll:true})}};row.dataset.subId=sub.id;panel.appendChild(row)}
         li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
       }if(Q){for(const node of li.querySelectorAll(".n b:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note")){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);for(const text of texts){const raw=text.nodeValue,lower=raw.toLowerCase();let pos=0,at;const frag=document.createDocumentFragment();while((at=lower.indexOf(query,pos))!==-1){frag.append(raw.slice(pos,at));const mark=document.createElement("mark");mark.textContent=raw.slice(at,at+query.length);frag.append(mark);pos=at+query.length}if(pos){frag.append(raw.slice(pos));text.replaceWith(frag)}}}}ul.appendChild(li)});
@@ -501,7 +501,7 @@ $("go").onclick=async()=>{
 $("defs").onclick=async()=>{if(await askConfirm(`Replace the tasks and progress for “${ROOT.profiles[ROOT.current].name}” with the default checklist?`,"Reset checklist")){snap("Reset to defaults");ROOT.profiles[ROOT.current].data=fresh();pick();checkResets();RS=[];save();render();$("dlg").close()}};
 
 function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],i=from.findIndex(x=>x.id===id);if(i<0)return;
-  const [t]=from.splice(i,1);if(fk!==tk){clearTask(t,S.done[fk]);t.skipped=false}
+  const [t]=from.splice(i,1);if(fk!==tk)clearTask(t,S.done[fk]);
   const to=S.tasks[tk];let j=before?to.findIndex(x=>x.id===before):-1;if(j<0)j=to.length;to.splice(j,0,t);save();render()}
 const RESET_REMINDER_MS=2*60*60*1000,resetReminders=new Map();
 function notificationsEnabled(){return ROOT.notif&&"Notification" in window&&Notification.permission==="granted"}
@@ -512,7 +512,7 @@ function remindBeforeReset(now){
     if(remaining<=0||remaining>RESET_REMINDER_MS)continue;
     const reminderKey=KEY+".reset-reminder."+ROOT.current+"."+key;
     if(resetReminders.get(reminderKey)===deadline)continue;
-    if(!S.tasks[key].some(task=>!task.hidden&&!task.skipped&&!S.done[key][task.id]))continue;
+    if(!S.tasks[key].some(task=>!task.hidden&&!S.done[key][task.id]))continue;
     resetReminders.set(reminderKey,deadline);
     try{
       if(localStorage.getItem(reminderKey)===String(deadline))continue;
@@ -706,7 +706,7 @@ $("bHide").onclick=()=>{
 };
 $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTasks().filter(x=>x.k!==tk);if(!tk||!L.length)return;
   snap("Moved "+L.length+" task"+(L.length>1?"s":"")+" to "+CYCLES[tk].title);
-  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);x.t.skipped=false;S.tasks[tk].push(x.t)});
+  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);S.tasks[tk].push(x.t)});
   SEL.clear();save();render()};
 $("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap(L.length===1?"Entry deleted":L.length+" entries deleted");
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});SEL.clear();save();render()};
@@ -897,7 +897,7 @@ window.rsConfirm=askConfirm;
  for(const x of links()){const u=safeURL(x.url);if(u)add("link:"+x.id,x.name,"Quick Links",()=>{if(quickLinkTarget()==="_self")window.location.assign(u);else window.open(u,"_blank","noopener,noreferrer");},u,"links")}
  for(const k of Object.keys(CYCLES)){
  if(!vacationActive())add("new:"+k,"Add entry · "+CYCLES[k].title,"Actions",()=>{nav();openNewEntry(k)},"new task create","add");
- for(const t of S.tasks[k]){const group=CYCLES[k].title+(S.done[k][t.id]?" · Completed":"")+(t.hidden?" · Hidden":"")+(t.skipped?" · Skipped":"");add("task:"+k+":"+t.id,t.name,group,()=>jump(k,t),t.note||"","entry");for(const sub of subs(t))add("sub:"+k+":"+t.id+":"+sub.id,sub.name,group+" · "+t.name,()=>jump(k,t,sub),sub.note||"","entry");}}
+ for(const t of S.tasks[k]){const group=CYCLES[k].title+(S.done[k][t.id]?" · Completed":"")+(t.hidden?" · Hidden":"");add("task:"+k+":"+t.id,t.name,group,()=>jump(k,t),t.note||"","entry");for(const sub of subs(t))add("sub:"+k+":"+t.id+":"+sub.id,sub.name,group+" · "+t.name,()=>jump(k,t,sub),sub.note||"","entry");}}
  for(const [id,p] of Object.entries(ROOT.profiles))add("char:"+id,p.name,"Switch character"+(id===ROOT.current?" · Current":""),()=>{nav();switchProf(id)},"profile account","character");
  add("newchar","Add character","Actions",()=>openProf("new"),"profile","add");
  if(!vacationActive())add("manage","Manage entries","Actions",()=>{nav();if(!document.body.classList.contains("edit"))$("edit").click()},"edit tasks","entry");
