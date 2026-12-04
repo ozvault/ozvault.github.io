@@ -525,7 +525,10 @@ mobileNav.addEventListener("change",()=>{drawerOpen=false;closeMenu();syncNav()}
 addEventListener("resize",closeMenu);
 $("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","charSwitch"].includes(b.id))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!document.querySelector("dialog[open]")){closeDrawer();$("mnu").focus()}});
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{quickOpen=false;personalView="";Q="";$("q").value="";sectionView=b.dataset.view;try{localStorage.setItem("rschecklist-section-view",sectionView)}catch(e){}render()});
+document.querySelector("[data-view=all]").onclick=()=>{
+  quickOpen=false;personalView="";Q="";$("q").value="";sectionView="all";
+  render();
+};
 const PATCH_FEED="https://raw.githubusercontent.com/ozvault/ozvault.github.io/main/latest-patch-notes.json";
 const PATCH_LINK_KEY="rschecklist.latest-patch-link";
 const PATCH_LINK=/^https:\/\/rs\.runescape\.com\/news\/(\d+)-[a-z0-9-]+\/?$/i;
@@ -576,7 +579,10 @@ function syncSidebar(){
   $("sideHidden").disabled=!!Q;
   $("sideDone").disabled=!!Q;
   $("vbtn").classList.toggle("on",!!(keys.some(k=>S.showHidden[k])||ROOT.hideDone||ROOT.doneLast||BTNS.some(([k])=>ROOT.btnOff?.[k])));
-  document.querySelectorAll("[data-view]").forEach(b=>{const on=!quickOpen&&!personalView&&b.dataset.view===(Q||document.body.classList.contains("edit")?"all":sectionView);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})
+  const trackerActive=!quickOpen&&!personalView;
+  const trackerNav=document.querySelector("[data-view=all]");
+  trackerNav.classList.toggle("on",trackerActive);
+  trackerNav.setAttribute("aria-pressed",String(trackerActive));
 }
 syncNav();
 function switchProf(id){closeMenu();if(id===ROOT.current)return;$("toast").classList.remove("show");UNDO=null;SEL.clear();ROOT.current=id;pick();checkResets();RS=[];save();fillProf();render()}
