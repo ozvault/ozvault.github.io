@@ -366,7 +366,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
 body:not(.nav-expanded) #tb.sidebar #charSwitch{width:100%;flex:auto}
 
 /* Global entry management */
-#trackerToolbar #edit{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--muted)}
+#trackerToolbar #edit{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--text)}
 #trackerToolbar #edit:hover:not(:disabled){color:var(--accent)}
 #trackerToolbar #edit svg{width:18px;height:18px;flex:none}
 #trackerToolbar #edit.on{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
