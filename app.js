@@ -397,6 +397,17 @@ $("eC").onclick=()=>$("dlgE").close();
 $("firstTask").insertAdjacentHTML("afterbegin",ICO(UI_ICONS.all));
 $("addFirstTask").onclick=()=>openNewEntry("daily");
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN").reportValidity();return}$("eW").value=autoWiki(n);$("eW").dispatchEvent(new Event("input",{bubbles:true}));$("eW").focus()};
+{
+  const header=$("hdr"),toolbar=$("trackerToolbar"),workspace=$("workspace");
+  const updateStickyOffsets=()=>{
+    workspace.style.setProperty("--tracker-sticky-top",header.getBoundingClientRect().height+"px");
+    workspace.style.setProperty("--tracker-toolbar-height",toolbar.getBoundingClientRect().height+"px");
+  };
+  const observer=new ResizeObserver(updateStickyOffsets);
+  observer.observe(header,{box:"border-box"});
+  observer.observe(toolbar,{box:"border-box"});
+  updateStickyOffsets();
+}
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);$("edit").setAttribute("aria-pressed",String(on));$("manageLabel").textContent=on?"Done":"Manage entries";$("edit").title=on?"Done editing (E)":"Manage entries (E)";$("manageIcon").setAttribute("d",on?"M5 12l4 4L19 6":"M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2");if(!on)SEL.clear();render()};
 $("tundo").onclick=()=>{if(vacationActive()||!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UNDO.p);ROOT.current=ROOT.profiles[UNDO.cur]?UNDO.cur:Object.keys(ROOT.profiles)[0];UNDO=null;pick();save();fillProf();render();$("toast").classList.remove("show")};
 const trackerDisplayDefaults={showResetCountdowns:true,showStreakSummary:true,showTaskNotesInline:false};
