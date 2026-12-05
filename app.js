@@ -234,7 +234,7 @@ function render(){
   let matches=0,taskNumber=0;
   const streakPanel=document.createElement("div");streakPanel.className="tracker-streak-summary";streakPanel.setAttribute("role","group");streakPanel.setAttribute("aria-label","Streak summary");
   streakPanel.hidden=firstUse||ROOT.showStreakSummary===false;
-  streakPanel.innerHTML=`<div class="tracker-streak-values"></div>`;app.appendChild(streakPanel);
+  app.appendChild(streakPanel);
   for(const k in CYCLES){
     const sec=document.createElement("section");
     const all=S.tasks[k],done=S.done[k],vis=all.filter(t=>!t.hidden);
@@ -254,7 +254,7 @@ function render(){
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><div class="sub" ${ROOT.showResetCountdowns===false?"hidden":""}><span class="reset-time" tabindex="0" role="group" aria-describedby="reset-detail-${k}">Resets in <span class="timer" data-k="${k}"></span><span class="reset-detail" id="reset-detail-${k}" role="tooltip">${esc(resetDetail)}</span></span></div><ul></ul>
       <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
     const streakDetails=()=>{const unit=CYCLES[k].unit;$("streakTitle").textContent=CYCLES[k].title+" streak";$("streakCurrent").textContent=stk+" "+unit+(stk===1?"":"s");$("streakBest").textContent=sb+" "+unit+(sb===1?"":"s");$("dlgStreak").showModal()};
-    const streakButton=document.createElement("button");streakButton.type="button";streakButton.className="tracker-streak-item";streakButton.innerHTML=`<small>${({day:"Daily",week:"Weekly",month:"Monthly"})[CYCLES[k].unit] || CYCLES[k].title}<span class="streak-label-suffix"> streak</span></small><strong>${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/>')}<span>${stk} ${CYCLES[k].unit}${stk===1?"":"s"}</span></strong>`;streakButton.setAttribute("aria-label",CYCLES[k].title+" streak: "+stk+" "+CYCLES[k].unit+(stk===1?"":"s"));streakButton.title="Personal best: "+sb;streakButton.onclick=streakDetails;streakPanel.querySelector(".tracker-streak-values").appendChild(streakButton);
+    const streakButton=document.createElement("button");streakButton.type="button";streakButton.className="tracker-streak-item";streakButton.innerHTML=`<small>${({day:"Daily",week:"Weekly",month:"Monthly"})[CYCLES[k].unit] || CYCLES[k].title}<span class="streak-label-suffix"> streak</span></small><strong>${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/>')}<span>${stk} ${CYCLES[k].unit}${stk===1?"":"s"}</span></strong>`;streakButton.setAttribute("aria-label",CYCLES[k].title+" streak: "+stk+" "+CYCLES[k].unit+(stk===1?"":"s"));streakButton.title="Personal best: "+sb;streakButton.onclick=streakDetails;streakPanel.appendChild(streakButton);
     const shopToggle=sec.querySelector("[data-shop-toggle]");if(shopToggle)shopToggle.onclick=()=>{if(Q)return;shopRuns.forEach(t=>t.subOpen=!allShopRunsOpen);save();render()};
     const menu=sec.querySelector(".section-menu");menu.addEventListener("toggle",()=>{if(menu.open)document.querySelectorAll(".section-menu[open]").forEach(other=>{if(other!==menu)other.open=false})});
     if(collapsed)sec.classList.add("col");

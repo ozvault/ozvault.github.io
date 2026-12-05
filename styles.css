@@ -791,21 +791,23 @@ body:has(#quickActions:not([hidden])) #workspace{padding-bottom:calc(82px + env(
 /* Notes count shares the title baseline; search and creation share a row. */
 
 /* Compact tracker streak counters */
-.tracker-streak-summary,#vacationBanner{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;color:var(--text)}
+.tracker-streak-summary,#vacationBanner{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 #vacationBanner:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px}
 #vacationBanner strong{color:var(--accent);font-size:14px}
 #vacationBanner p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.tracker-streak-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tracker-streak-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 8px}
 #app .tracker-streak-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:4px 2px;background:transparent;border:1px solid transparent;color:var(--text);border-radius:8px;line-height:1.2}
-#app .tracker-streak-item:hover,#app .tracker-streak-item:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
 #app .tracker-streak-item strong{display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 #app .tracker-streak-item svg{color:var(--muted);width:14px;height:14px;flex:none;stroke:currentColor;fill:none}
 #app .tracker-streak-item small{font-size:11px;color:var(--muted);text-align:center}
 @container (max-width:700px){
-  .tracker-streak-summary{padding-block:0}
-  #app .tracker-streak-item{flex-direction:row;flex-wrap:wrap;gap:2px 4px;min-height:44px}
-  #app .tracker-streak-item strong{font-size:12px}
-  #app .tracker-streak-item svg,#app .streak-label-suffix{display:none}
+  .tracker-streak-summary{gap:6px;padding:6px}
+  #app .tracker-streak-item{gap:3px;min-height:52px;padding:6px 3px;background:var(--surface);border-color:var(--line)}
+  #app .tracker-streak-item strong{max-width:100%;min-width:0;font-size:13px;white-space:normal}
+  #app .tracker-streak-item strong span{min-width:0;overflow-wrap:anywhere}
+  #app .tracker-streak-item svg{width:12px;height:12px}
+  #app .streak-label-suffix{display:none}
 }
+#app .tracker-streak-item:hover,#app .tracker-streak-item:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
 #app .subtoggle .subchevron .ico{width:18px;height:18px;vertical-align:middle;stroke-width:2.5}
 #app .subtoggle[aria-expanded="true"] .subchevron .ico{transform:rotate(90deg)}
