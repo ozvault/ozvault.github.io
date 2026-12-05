@@ -29,12 +29,19 @@ function subs(t){return Array.isArray(t.subs)?t.subs:[]}
 function subCount(t,d){return subs(t).filter(s=>d[s.id]).length}
 function setParent(t,d,on){for(const s of subs(t)){if(on)d[s.id]=true;else delete d[s.id]}if(on){d[t.id]=true;if(subs(t).length)t.subOpen=false}else delete d[t.id]}
 function clearTask(t,d){setParent(t,d,false)}
-function fresh(){const s={tasks:{},done:{},cycle:{},showHidden:{},collapsed:{}};
-  for(const k in DEFAULTS){s.tasks[k]=DEFAULTS[k].map(t=>({id:uid(),name:t.name,url:t.url||"",note:t.note||"",wiki:t.wiki!==undefined?t.wiki:autoWiki(t.name),hidden:false,subs:defaultSubs(t.name)}));s.done[k]={};s.cycle[k]=0;s.showHidden[k]=false}return s}
+function defaultTask(t){return {id:uid(),name:t.name,url:t.url||"",note:t.note||"",wiki:t.wiki!==undefined?t.wiki:autoWiki(t.name),hidden:false,subs:defaultSubs(t.name)}}
+function fresh(){const s={tasks:{},done:{},cycle:{},showHidden:{},collapsed:{},weeklyShopRunsMigrated:true};
+  for(const k in DEFAULTS){s.tasks[k]=DEFAULTS[k].map(defaultTask);s.done[k]={};s.cycle[k]=0;s.showHidden[k]=false}return s}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&o.profiles&&o.profiles[o.current])ROOT=o;
   else ROOT={current:"p1",profiles:{p1:{name:"Main",data:(o&&o.tasks&&o.done)?o:fresh()}}};
-  pick()}
+  const needsShopRuns=!ROOT.profiles[ROOT.current].data.weeklyShopRunsMigrated;
+  pick();
+  if(needsShopRuns&&S.weeklyShopRunsMigrated){
+    // Preserve the last user edit timestamp used for cloud conflict resolution.
+    try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch{}
+  }
+}
 function migrateTask(from,to,name){
   S.tasks[from]=S.tasks[from].filter(task=>{
     if(task.name.toLowerCase()!==name)return true;
@@ -58,6 +65,15 @@ function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{}
   if(!S.waterFiltrationMigrated){
     migrateTask("weekly","monthly","water filtration");
     S.waterFiltrationMigrated=true;
+  }
+  if(!S.weeklyShopRunsMigrated){
+    const existing=new Set(S.tasks.weekly.map(task=>task.name.trim().toLowerCase()));
+    const shopRuns=DEFAULTS.weekly.filter(task=>["Herblore Shop run","Bloodweed Seed Shop run"].includes(task.name));
+    for(const task of shopRuns){
+      if(!existing.has(task.name.toLowerCase()))S.tasks.weekly.push(defaultTask(task));
+    }
+    // Retry on reload if the browser is still using an older defaults.js.
+    S.weeklyShopRunsMigrated=shopRuns.length===2;
   }
   for(const task of S.tasks.monthly){
     if(task.name!=="God Statues"||task.godStatuesMigrated)continue;
@@ -348,7 +364,6 @@ function render(){
     app.querySelectorAll("a,summary,.info").forEach(control=>{control.inert=true});
   }
   POP=null;TICK=null;
-  document.title="OzVault";
   updateBulk();tick()}
 
 function tick(){

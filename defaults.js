@@ -35,7 +35,10 @@ const DEFAULTS = {
     {name:"Circus"},
     {name:"Advance Time"},
     {name:"Dream Of Iaia"},
-    {name:"Crystal Tree Blossom"}
+    {name:"Crystal Tree Blossom"},
+    {name:"Oo'glog Food Shop"},
+    {name:"Herblore Shop run", note:"Vials of Water + Herblore Secondaries"},
+    {name:"Bloodweed Seed Shop run", note:"Make sure to skull before going to Wildy Bandit Camp"}
   ],
   monthly: [
     {name:"Giant Oyster"},
@@ -57,5 +60,14 @@ const CYCLES = {
 const DEFAULT_SUBS={
 "God Statues":[["Taverley"],["Falador"],["Canifis"],["Yanille"],["Prifddinas"]],
 "Broad Arrowheads":[["Taverley"],["Lumbridge"]],
-"Invention Shop Run":[["Slayer Equipment"],["Zaff’s Superior Spellcasting"],["Betty’s Magic Emporium"],["Lowe’s Archery Emporium"],["Martin Thwait’s Lost and Found"],["White Knight Master Armoury"],["Ali Morrisane"]],
-"Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares"]]};
+"Herblore Shop run":[["Taverley"],["Prifddinas"],["Granny Rowan"]],
+"Invention Shop Run":[
+  ["Slayer Equipment","Enchanted gem pack, insulated boots"],
+  ["Zaff’s Superior Spellcasting","Varrock: armour, staves, wands, orbs"],
+  ["Betty’s Magic Emporium","Port Sarim: armour, staves, wands, orbs"],
+  ["Lowe’s Archery Emporium","Varrock: armour, crossbows, bows"],
+  ["Martin Thwait’s Lost and Found","Rogue’s Den: knives and claws"],
+  ["White Knight Master Armoury","White Knights’ Castle: all items"],
+  ["Ali Morrisane","After Ali the Trader: blackjacks"]
+],
+"Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares","After The Feud"]]};

@@ -89,8 +89,10 @@ async function loadOrMigrate(user) {
     // Both copies may contain edits. Keep a recoverable local snapshot and require a choice.
     const keep=await window.rsConfirm("Both checklists may have changed. Choose which copy to keep. A backup of this device’s checklist is retained.","Keep this device’s copy","Load cloud copy");
     if(activeUser?.id!==user.id)return;
-    try{localStorage.setItem("rschecklist-v2.pre-cloud-backup",JSON.stringify(localSnapshot()))}catch(_){}
-    if(keep){syncReady=true;pending=true;await flush();return;}
+    if(keep){
+      try{localStorage.setItem("rschecklist-v2.pre-cloud-backup",JSON.stringify(localSnapshot()))}catch{}
+      syncReady=true;pending=true;await flush();return;
+    }
   }
   if (data?.data) {
     // Preserve the browser's copy 
