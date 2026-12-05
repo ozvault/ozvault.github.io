@@ -1,3 +1,4 @@
+const $=id=>document.getElementById(id);
 const ICO=d=>`<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const EYE=ICO('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
 const EYEOFF=ICO('<path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a17.6 17.6 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
@@ -94,7 +95,7 @@ function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{}
     }
   }
   for(const k in S.tasks)S.tasks[k].forEach(t=>{delete t.pinned;delete t.skipped;if(t.name==="Rune Shop Run"&&t.note==="Mage Bank, Wizards’ Guild, Lunar Isle, Mage of Zamorak, Pest Control, and Ali’s Discount Wares after The Feud")t.note="";if(t.name==="Invention Shop Run"&&t.note==="Slayer Equipment (any slayer master, or Burthorpe for separate stock): Enchanted gem pack, Broad arrowheads, Insulated boots\nZaff’s Superior Spellcasting (Varrock): Armour, staves, wands, orbs\nBetty’s Magic Emporium (Port Sarim): Armour, staves, wands, orbs\nLowe’s Archery Emporium (Varrock): Armour, crossbows, bows\nMartin Thwait’s Lost and Found (Rogue’s Den): Knives and claws\nWhite Knight Master Armoury (White Knights’ Castle): All items\nAli Morrisane, after Ali the Trader (Al Kharid): Blackjacks")t.note="";if(t.subs===undefined||(t.name==="Broad Arrowheads"&&Array.isArray(t.subs)&&t.subs.length===0&&!t.broadShopMigrated)){t.subs=defaultSubs(t.name);if(t.name==="Broad Arrowheads")t.broadShopMigrated=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}delete t.autoSub; if(subs(t).length){const d=S.done[k];if(subCount(t,d)===subs(t).length)d[t.id]=true;else delete d[t.id]}for(const sub of subs(t))delete sub.wiki;if(t.name==="Fort BXP"&&(t.wiki===undefined||t.wiki===autoWiki(t.name)))t.wiki="";if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT));localStorage.setItem(KEY+".modified",String(Date.now()))}catch(e){}
+function save(){if(UNDO?.bulk){UNDO=null;$("bulkUndo").hidden=true}try{localStorage.setItem(KEY,JSON.stringify(ROOT));localStorage.setItem(KEY+".modified",String(Date.now()))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
   for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
@@ -129,7 +130,8 @@ function curStreak(k){const st=S.streak[k];return st&&continuesStreak(k,st.last,
 const resetDateFormat=new Intl.DateTimeFormat(undefined,{
   weekday:"short",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"
 });
-function snap(msg){UNDO={cur:ROOT.current,p:JSON.stringify(ROOT.profiles)};toast(msg)}
+function undoSnapshot(){return {cur:ROOT.current,p:JSON.stringify(ROOT.profiles)}}
+function snap(msg){UNDO=undoSnapshot();$("bulkUndo").hidden=true;toast(msg)}
 function toast(msg){$("tmsg").textContent=msg;$("toast").classList.add("show");clearTimeout(UT);UT=setTimeout(()=>$("toast").classList.remove("show"),8000)}
 function applyTheme(){const t=ROOT.theme||"dark";
   const font=$("fontStyle");
@@ -275,7 +277,13 @@ function render(){
       li.innerHTML=`<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(t.name)} complete" ${isDone?"checked":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}${entryLink}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
         <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}<span class="entry-action-label">${t.hidden?"Unhide":"Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
-      const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
+      const setDone=checked=>{
+        const wasFull=vis.length>0&&vis.every(x=>done[x.id]);
+        if(checked&&ROOT.hideDone)snap("Task completed");
+        setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;
+        if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;
+        render();
+      };
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
       if(!locked)bindSwipe(li,()=>{if(done[t.id])return false;setDone(true);return true});
       const inf=li.querySelector(".info");if(inf)inf.onclick=()=>li.classList.toggle("open");
@@ -334,7 +342,8 @@ function render(){
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
     matches+=shown.length;
     sec.hidden=firstUse||(!!Q&&!shown.length);
-    app.appendChild(sec)}
+    app.appendChild(sec);
+  }
   const filters=[];
   if(Q)filters.push([`Search: “${Q.trim()}”`,clearSearch]);
   else if(!editMode){
@@ -376,7 +385,6 @@ function tick(){
     if(el.textContent!==countdown)el.textContent=countdown;
     const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&sc.hasAttribute("data-incomplete"))})}
 
-const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];
 function drawSubs(){$("subError").textContent="";const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>{s[k]=inputs[j].value;if(k==="name")$("subError").textContent=""});row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
 $("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
@@ -409,7 +417,17 @@ $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN"
   updateStickyOffsets();
 }
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);$("edit").setAttribute("aria-pressed",String(on));$("manageLabel").textContent=on?"Done":"Manage entries";$("edit").title=on?"Done editing (E)":"Manage entries (E)";$("manageIcon").setAttribute("d",on?"M5 12l4 4L19 6":"M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2");if(!on)SEL.clear();render()};
-$("tundo").onclick=()=>{if(vacationActive()||!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UNDO.p);ROOT.current=ROOT.profiles[UNDO.cur]?UNDO.cur:Object.keys(ROOT.profiles)[0];UNDO=null;pick();save();fillProf();render();$("toast").classList.remove("show")};
+function undoChange(){
+  if(vacationActive()||!UNDO)return;
+  const {cur,p,bulk}=UNDO;
+  UNDO=null;SEL.clear();ROOT.profiles=JSON.parse(p);
+  ROOT.current=ROOT.profiles[cur]?cur:Object.keys(ROOT.profiles)[0];
+  if(bulk)$("bulkMessage").textContent="Bulk change undone";
+  pick();save();fillProf();render();$("toast").classList.remove("show");
+  if(bulk)$("bulk").focus({preventScroll:true});
+}
+$("tundo").onclick=undoChange;
+$("bulkUndo").onclick=undoChange;
 const trackerDisplayDefaults={showResetCountdowns:true,showStreakSummary:true,showTaskNotesInline:false};
 function pendingVacation(now=Date.now()){
   return vacationPeriods().find(period=>period&&period.end>now);
@@ -719,7 +737,7 @@ function syncSidebar(){
   trackerNav.setAttribute("aria-pressed",String(trackerActive));
 }
 syncNav();
-function switchProf(id){closeMenu();if(id===ROOT.current)return;$("toast").classList.remove("show");UNDO=null;SEL.clear();ROOT.current=id;pick();checkResets();RS=[];save();fillProf();render()}
+function switchProf(id){closeMenu();if(id===ROOT.current)return;$("toast").classList.remove("show");UNDO=null;$("bulkMessage").textContent="";SEL.clear();ROOT.current=id;pick();checkResets();RS=[];save();fillProf();render()}
 function openProf(mode,id){PM={mode,id};closeMenu();$("pTitle").textContent=mode==="ren"?"Rename character":"New character";$("pStart").hidden=mode==="ren";$("pHint").textContent=mode==="ren"?"Update the name of this character.":"Create a separate checklist for another RuneScape character.";$("pSave").textContent=mode==="ren"?"Save name":"Add character";$("fP").querySelector("[value=default]").checked=true;$("pN").value=mode==="ren"?ROOT.profiles[id].name:"";$("dlgP").showModal();$("pN").select()}
 $("fP").onsubmit=e=>{const n=$("pN").value.trim();if(!n||!PM){e.preventDefault();return;}
   if(PM.mode==="ren"){ROOT.profiles[PM.id].name=n;save();fillProf()}
@@ -736,24 +754,47 @@ function selTasks(){const r=[];for(const k in S.tasks)S.tasks[k].forEach(t=>{if(
 function updateBulk(){
   if($("bulk").hidden)return;
   const selected=selTasks(),hasSelection=selected.length>0;
-  $("bcnt").textContent=selected.length+" selected";
-  $("bulk").querySelectorAll("button, select").forEach(control=>{control.disabled=!hasSelection});
+  const count=selected.length+" selected";
+  if($("bcnt").textContent!==count)$("bcnt").textContent=count;
+  $("bulk").querySelectorAll(".selection-actions button, .selection-actions select").forEach(control=>{control.disabled=!hasSelection});
+  for(const option of $("bmove").options){
+    if(option.value)option.disabled=!selected.some(({k})=>k!==option.value);
+  }
   $("bHide").textContent=hasSelection&&selected.every(({t})=>t.hidden)?"Unhide":"Hide";
+  $("bulkUndo").hidden=!UNDO?.bulk;
 }
+function applyBulk(message,change){
+  const snapshot=undoSnapshot();
+  UNDO=null;
+  $("toast").classList.remove("show");
+  change();
+  SEL.clear();
+  save();render();
+  UNDO={...snapshot,bulk:true};
+  $("bulkMessage").textContent=message;
+  updateBulk();
+  $("bulkUndo").focus({preventScroll:true});
+}
+const entryCount=count=>count+(count===1?" entry":" entries");
 $("bHide").onclick=()=>{
   const selected=selTasks();if(!selected.length)return;
   const hide=!selected.every(({t})=>t.hidden);
-  snap((hide?"Hidden ":"Unhidden ")+selected.length+(selected.length===1?" entry":" entries"));
-  selected.forEach(({t})=>{t.hidden=hide});
-  if(hide)SEL.clear();
-  save();render();
+  const changed=selected.filter(({t})=>!!t.hidden!==hide);
+  applyBulk((hide?"Hidden ":"Unhidden ")+entryCount(changed.length),()=>{
+    changed.forEach(({t})=>{t.hidden=hide});
+  });
 };
 $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTasks().filter(x=>x.k!==tk);if(!tk||!L.length)return;
-  snap("Moved "+L.length+" task"+(L.length>1?"s":"")+" to "+CYCLES[tk].title);
-  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);S.tasks[tk].push(x.t)});
-  SEL.clear();save();render()};
-$("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap(L.length===1?"Entry deleted":L.length+" entries deleted");
-  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});SEL.clear();save();render()};
+  applyBulk("Moved "+entryCount(L.length)+" to "+CYCLES[tk].title,()=>{
+    L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);S.tasks[tk].push(x.t)});
+  });
+};
+$("bDel").onclick=()=>{
+  const L=selTasks();if(!L.length)return;
+  applyBulk("Deleted "+entryCount(L.length),()=>{
+    L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});
+  });
+};
 $("bClr").onclick=()=>{SEL.clear();render()};
 $("bell").onclick=async()=>{if(ROOT.notif){ROOT.notif=false}else{
   if(!("Notification" in window)){showNotice("This browser doesn’t support notifications.");return}
@@ -779,7 +820,7 @@ window.RSChecklist={
   getRoot:()=>{links();return JSON.parse(JSON.stringify(ROOT))},
   setRoot:value=>{
     if(!value||!value.profiles||!value.current||!value.profiles[value.current])throw new Error("Invalid checklist data from cloud");
-    ROOT=value;pick();applyTheme();checkResets();RS=[];save();fillProf();render();
+    $("bulkMessage").textContent="";ROOT=value;pick();applyTheme();checkResets();RS=[];save();fillProf();render();
   }
 };
 function askConfirm(message,action,cancel="Cancel"){
